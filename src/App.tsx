@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { HomePage } from "./home";
-import { DdcoLab } from "./labs/ddco/DdcoLab";
-import { IoTLab, guidanceSteps as iotGuidanceSteps } from "./labs/iot";
-import {
-  ChemistryLab,
-  guidanceSteps as chemistryGuidanceSteps,
-} from "./labs/chemistry";
 import { LabBuddy, ddcoGuidanceSteps } from "./labbuddy";
+import { guidanceSteps as iotGuidanceSteps } from "./labs/iot/data/experimentData";
+import { guidanceSteps as chemistryGuidanceSteps } from "./labs/chemistry/data/experimentData";
 import {
   buildLabHash,
   computeLabProgressPercent,
@@ -18,11 +14,48 @@ import {
   type SubjectId,
 } from "./utils/labRouter";
 
+const DdcoLab = lazy(() =>
+  import("./labs/ddco/DdcoLab").then((m) => ({ default: m.DdcoLab }))
+);
+const IoTLab = lazy(() =>
+  import("./labs/iot").then((m) => ({ default: m.IoTLab }))
+);
+const ChemistryLab = lazy(() =>
+  import("./labs/chemistry").then((m) => ({ default: m.ChemistryLab }))
+);
+
 const STEP_COUNTS: Record<SubjectId, number> = {
   ddco: ddcoGuidanceSteps.length,
   iot: iotGuidanceSteps.length,
   chemistry: chemistryGuidanceSteps.length,
 };
+
+function LabLoadingFallback({ subject }: { subject: SubjectId }) {
+  const label =
+    subject === "ddco"
+      ? "Digital Logic Laboratory"
+      : subject === "iot"
+      ? "IoT Smart Street Light Laboratory"
+      : "Chemistry Titration Laboratory";
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100vh",
+        width: "100%",
+        background: "#f8fafc",
+        color: "#334155",
+        fontFamily: '"Inter", system-ui, sans-serif',
+        fontSize: 14,
+        fontWeight: 500,
+      }}
+    >
+      Loading {label}...
+    </div>
+  );
+}
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
@@ -125,27 +158,29 @@ export function App() {
 
   return (
     <div className="labverse-active-lab-root">
-      {route.subject === "ddco" && (
-        <DdcoLab
-          onBack={handleBackHome}
-          mode={route.mode}
-          onLabStateChange={handleDdcoStateChange}
-        />
-      )}
-      {route.subject === "iot" && (
-        <IoTLab
-          onBack={handleBackHome}
-          mode={route.mode}
-          onLabStateChange={handleIotStateChange}
-        />
-      )}
-      {route.subject === "chemistry" && (
-        <ChemistryLab
-          onBack={handleBackHome}
-          mode={route.mode}
-          onLabStateChange={handleChemStateChange}
-        />
-      )}
+      <Suspense fallback={<LabLoadingFallback subject={route.subject} />}>
+        {route.subject === "ddco" && (
+          <DdcoLab
+            onBack={handleBackHome}
+            mode={route.mode}
+            onLabStateChange={handleDdcoStateChange}
+          />
+        )}
+        {route.subject === "iot" && (
+          <IoTLab
+            onBack={handleBackHome}
+            mode={route.mode}
+            onLabStateChange={handleIotStateChange}
+          />
+        )}
+        {route.subject === "chemistry" && (
+          <ChemistryLab
+            onBack={handleBackHome}
+            mode={route.mode}
+            onLabStateChange={handleChemStateChange}
+          />
+        )}
+      </Suspense>
 
       <LabBuddy
         key={route.subject}
