@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
-import { IS_MOCK_SIMULATOR, SimulatorAdapter } from "./learning/adapter/SimulatorAdapter";
+import { SimulatorAdapter } from "./learning/adapter/SimulatorAdapter";
 import type { SimulatorHandle, SimulatorState } from "./learning/adapter/types";
 import { EXPERIMENT_1A, GUIDED_STEPS, hasStepEvidence } from "./learning/data/experiment1a";
 import { useLabStore } from "./learning/store/useLabStore";
@@ -58,6 +58,16 @@ export function App() {
     resetProgress,
   } = useLabStore();
 
+  const LIVE_FAULT_CODES = useRef(
+    new Set([
+      "POWER_SHORT",
+      "REVERSED_POWER",
+      "SIGNAL_CONFLICT",
+      "OSCILLATION_FEEDBACK",
+      "UNUSED_SOCKET_PIN",
+    ])
+  );
+
   const handleStateChange = useCallback(
     (next: SimulatorState) => {
       setSimulatorState(next);
@@ -66,8 +76,9 @@ export function App() {
         prevInputsRef.current = key;
         incrementInputChanged();
       }
+      // Record immediate electrical/wiring faults during live building
       for (const diag of next.diagnostics) {
-        if (diag.severity === "error") {
+        if (LIVE_FAULT_CODES.current.has(diag.code)) {
           recordMistake(diag.message);
         }
       }
@@ -76,10 +87,17 @@ export function App() {
   );
 
   const handleVerify = useCallback(
-    (verifiedState?: SimulatorState) => {
+    (verifiedState?: SimulatorState): SimulatorState | undefined => {
       const next = verifiedState ?? simulatorRef.current?.verify();
-      if (!next) return;
+      if (!next) return undefined;
+      setSimulatorState(next);
       const matched = next.truthTable.filter((r) => r.correct).length;
+      // Record all actionable errors/warnings discovered on explicit verification
+      for (const diag of next.diagnostics) {
+        if (diag.severity === "error" || diag.severity === "warning") {
+          recordMistake(diag.message);
+        }
+      }
       addAttemptHistory({
         id: `att-${Date.now()}`,
         timestamp: new Date().toLocaleTimeString([], {
@@ -88,11 +106,12 @@ export function App() {
         }),
         mode,
         matchedRows: matched,
-        isMock: IS_MOCK_SIMULATOR,
+        isMock: false,
         isCorrect: next.isCorrect,
       });
+      return next;
     },
-    [addAttemptHistory, mode]
+    [addAttemptHistory, mode, recordMistake]
   );
 
   const handleAskTutor = useCallback(
@@ -279,6 +298,7 @@ export function App() {
                   simulatorState={simulatorState}
                   simulatorRef={simulatorRef}
                   onAskTutor={handleAskTutor}
+                  onVerify={() => handleVerify()}
                 />
               )}
               {activeTab === "tutor" && (
@@ -287,6 +307,7 @@ export function App() {
                   simulatorRef={simulatorRef}
                   queuedPrompt={queuedPrompt}
                   onClearQueuedPrompt={() => setQueuedPrompt(null)}
+                  onVerify={() => handleVerify()}
                 />
               )}
               {activeTab === "observations" && (
@@ -385,6 +406,7 @@ export function App() {
         open={showReset}
         onClose={() => setShowReset(false)}
         onConfirm={() => {
+          prevInputsRef.current = "0000";
           simulatorRef.current?.reset();
           resetProgress();
         }}

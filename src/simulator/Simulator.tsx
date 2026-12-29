@@ -64,7 +64,7 @@ function findSlotAtBoardCoords(x: number, y: number): number | null {
 }
 
 export const Simulator = forwardRef<SimulatorHandle, SimulatorProps>(function Simulator(
-  { onStateChange, mode = "guided" },
+  { onStateChange, mode = "guided", embedded = false },
   ref
 ) {
   // Each mounted Simulator instance gets its own isolated Zustand store
@@ -497,6 +497,7 @@ export const Simulator = forwardRef<SimulatorHandle, SimulatorProps>(function Si
     <div ref={rootRef} className="lv-sim-root" tabIndex={-1}>
       <ComponentTray
         mode={mode}
+        embedded={embedded}
         pendingIcType={pendingIcType}
         selectedWireColor={selectedWireColor}
         canUndo={pastLen > 0}

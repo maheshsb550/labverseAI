@@ -53,6 +53,7 @@ export interface SimulatorHandle {
 export interface SimulatorProps {
   onStateChange?: (state: SimulatorState) => void;
   mode?: "guided" | "practice";
+  embedded?: boolean;
 }
 
 // --- Internal / Extended Simulator Types ---

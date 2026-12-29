@@ -44,6 +44,11 @@ export function runLocalInstructor(
     }
 
     const errors = state.diagnostics.filter((d) => d.severity !== "info");
+    const setupHints = state.diagnostics.filter(
+      (d) =>
+        d.code === "MISSING_IC" ||
+        d.code === "MISSING_LED_CONNECTION"
+    );
     if (!state.power) {
       return `Your trainer kit power supply is currently OFF (LED 1 state: ${String(
         state.outputs[0]
@@ -57,6 +62,13 @@ export function runLocalInstructor(
         .map((d) => `• ${d.message}${d.hint ? ` Hint: ${d.hint}` : ""}`)
         .join("\n");
       return `Verified circuit diagnostics (${state.ics.length} ICs, ${state.wires.length} wires):\n${details}`;
+    }
+
+    if (setupHints.length > 0) {
+      const details = setupHints
+        .map((d) => `• ${d.message}${d.hint ? ` Hint: ${d.hint}` : ""}`)
+        .join("\n");
+      return `Circuit setup incomplete (${state.ics.length} ICs, ${state.wires.length} wires):\n${details}`;
     }
 
     if (state.truthTable.length === 16) {

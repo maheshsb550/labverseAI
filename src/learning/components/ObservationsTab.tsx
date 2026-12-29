@@ -1,5 +1,4 @@
 import { CheckCircle2, XCircle, HelpCircle, Trash2, ClipboardCheck, ShieldCheck } from "lucide-react";
-import { IS_MOCK_SIMULATOR } from "../adapter/SimulatorAdapter";
 import type { LogicValue, SimulatorHandle, SimulatorState } from "../adapter/types";
 import { EXPECTED_TRUTH_VALUES } from "../data/experiment1a";
 import { useLabStore } from "../store/useLabStore";
@@ -73,16 +72,6 @@ export function ObservationsTab({
 
   return (
     <div className="tab-pane">
-      {IS_MOCK_SIMULATOR && (
-        <div className="mock-notice-banner">
-          <span>
-            <strong>Demonstration Data:</strong> Observed outputs are currently read from the
-            temporary mock simulator. Completion is not awarded until integrated with the real
-            simulator.
-          </span>
-        </div>
-      )}
-
       <div className="obs-toolbar">
         <div className="obs-summary">
           <span className="obs-score">

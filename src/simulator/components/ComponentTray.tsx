@@ -20,6 +20,7 @@ import { IC_LIBRARY, SUPPORTED_IC_TYPES } from "../engine/icLibrary";
 
 interface ComponentTrayProps {
   mode: "guided" | "practice";
+  embedded?: boolean;
   pendingIcType: ICType | null;
   selectedWireColor: string;
   canUndo: boolean;
@@ -46,6 +47,7 @@ interface ComponentTrayProps {
 
 export const ComponentTray: React.FC<ComponentTrayProps> = ({
   mode,
+  embedded = false,
   pendingIcType,
   selectedWireColor,
   canUndo,
@@ -178,15 +180,17 @@ export const ComponentTray: React.FC<ComponentTrayProps> = ({
         >
           <Trash2 size={14} />
         </button>
-        <button
-          type="button"
-          className="lv-sim-btn"
-          onClick={onReset}
-          title="Reset trainer kit"
-          aria-label="Reset simulator"
-        >
-          <RotateCcw size={14} />
-        </button>
+        {!embedded && (
+          <button
+            type="button"
+            className="lv-sim-btn"
+            onClick={onReset}
+            title="Reset trainer kit"
+            aria-label="Reset simulator"
+          >
+            <RotateCcw size={14} />
+          </button>
+        )}
       </div>
 
       <div className="lv-sim-divider" />
@@ -225,29 +229,31 @@ export const ComponentTray: React.FC<ComponentTrayProps> = ({
         </button>
       </div>
 
-      {/* Right Action Buttons */}
-      <div className="lv-sim-tray-actions">
-        {mode === "guided" && (
+      {/* Right Action Buttons (standalone mode only; integrated shell owns Demo/Verify) */}
+      {!embedded && (
+        <div className="lv-sim-tray-actions">
+          {mode === "guided" && (
+            <button
+              type="button"
+              className="lv-sim-btn lv-sim-btn-secondary"
+              onClick={onLoadDemo}
+              title="Load guided reference wiring for Experiment 1A"
+            >
+              <Play size={13} />
+              <span>Demo</span>
+            </button>
+          )}
           <button
             type="button"
-            className="lv-sim-btn lv-sim-btn-secondary"
-            onClick={onLoadDemo}
-            title="Load guided reference wiring for Experiment 1A"
+            className={`lv-sim-btn lv-sim-btn-primary ${isCorrect ? "is-verified" : ""}`}
+            onClick={onVerify}
+            title="Evaluate all 16 truth table combinations for Y = AB' + CD'"
           >
-            <Play size={13} />
-            <span>Demo</span>
+            <CheckCircle2 size={14} />
+            <span>{isCorrect ? "Verified" : "Verify"}</span>
           </button>
-        )}
-        <button
-          type="button"
-          className={`lv-sim-btn lv-sim-btn-primary ${isCorrect ? "is-verified" : ""}`}
-          onClick={onVerify}
-          title="Evaluate all 16 truth table combinations for Y = AB' + CD'"
-        >
-          <CheckCircle2 size={14} />
-          <span>{isCorrect ? "Verified" : "Verify"}</span>
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

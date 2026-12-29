@@ -27,6 +27,7 @@ interface AiTutorTabProps {
   simulatorRef: React.RefObject<SimulatorHandle | null>;
   queuedPrompt: string | null;
   onClearQueuedPrompt: () => void;
+  onVerify: () => SimulatorState | undefined;
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -43,6 +44,7 @@ export function AiTutorTab({
   simulatorRef,
   queuedPrompt,
   onClearQueuedPrompt,
+  onVerify,
 }: AiTutorTabProps) {
   const { mode, currentStep, setActiveTab, nextStep, prevStep } = useLabStore();
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -64,18 +66,19 @@ export function AiTutorTab({
 
   const handleVoiceCommandOrAsk = useCallback(
     async (text: string) => {
-      const lower = text.toLowerCase().trim();
+      const normalized = text.toLowerCase().trim().replace(/[.!?]+$/, "");
+      let effectiveState = simulatorState;
 
       // Voice / text quick navigation commands
-      if (lower === "next step") {
+      if (normalized === "next step") {
         nextStep();
-      } else if (lower === "previous step") {
+      } else if (normalized === "previous step") {
         prevStep();
-      } else if (lower === "check my circuit") {
-        simulatorRef.current?.verify();
-      } else if (lower === "show truth table") {
+      } else if (normalized === "check my circuit") {
+        effectiveState = onVerify() ?? simulatorRef.current?.verify() ?? simulatorState;
+      } else if (normalized === "show truth table") {
         setActiveTab("observations");
-      } else if (lower === "start viva" || lower === "start my viva.") {
+      } else if (normalized === "start viva" || normalized === "start my viva") {
         setActiveTab("viva");
       }
 
@@ -99,7 +102,7 @@ export function AiTutorTab({
             context: {
               mode,
               currentStep,
-              simulatorState,
+              simulatorState: effectiveState,
             },
           }),
         });
@@ -128,7 +131,7 @@ export function AiTutorTab({
         replyText = runLocalInstructor(text, {
           mode,
           currentStep,
-          simulatorState,
+          simulatorState: effectiveState,
         });
         source = "offline";
       }
@@ -143,7 +146,7 @@ export function AiTutorTab({
       setLoading(false);
       return replyText;
     },
-    [currentStep, mode, nextStep, prevStep, setActiveTab, simulatorRef, simulatorState]
+    [currentStep, mode, nextStep, onVerify, prevStep, setActiveTab, simulatorRef, simulatorState]
   );
 
   const voice = useVoiceAssistant((transcript) => {

@@ -29,6 +29,7 @@ interface GuideTabProps {
   simulatorState: SimulatorState | null;
   simulatorRef: React.RefObject<SimulatorHandle | null>;
   onAskTutor: (prompt: string) => void;
+  onVerify: () => SimulatorState | undefined;
 }
 
 type GuideSection = "procedure" | "kmap" | "circuit" | "reference";
@@ -37,6 +38,7 @@ export function GuideTab({
   simulatorState,
   simulatorRef,
   onAskTutor,
+  onVerify,
 }: GuideTabProps) {
   const {
     mode,
@@ -50,6 +52,7 @@ export function GuideTab({
     manualObservations,
     vivaSessions,
     mistakesEncountered,
+    preferences,
   } = useLabStore();
 
   const [section, setSection] = useState<GuideSection>("procedure");
@@ -74,6 +77,7 @@ export function GuideTab({
   ];
 
   const handleHighlight = () => {
+    if (!preferences.showTerminalHints) return;
     if (stepHighlights.length > 0) {
       simulatorRef.current?.highlightTerminals(stepHighlights);
     }
@@ -171,7 +175,7 @@ export function GuideTab({
                 <Lightbulb size={13} />
                 {showHint ? "Hide hint" : "Show hint"}
               </button>
-              {stepHighlights.length > 0 && (
+              {stepHighlights.length > 0 && preferences.showTerminalHints && (
                 <button
                   type="button"
                   className="btn-secondary btn-xs"
@@ -258,6 +262,7 @@ export function GuideTab({
                   }`}
                   onClick={() => {
                     setShowHint(false);
+                    simulatorRef.current?.clearHighlights();
                     setCurrentStep(s.id);
                   }}
                 >
@@ -308,7 +313,7 @@ export function GuideTab({
               <button
                 type="button"
                 className="btn-primary btn-xs"
-                onClick={() => simulatorRef.current?.verify()}
+                onClick={() => onVerify()}
               >
                 <CheckCircle2 size={13} />
                 Verify Circuit

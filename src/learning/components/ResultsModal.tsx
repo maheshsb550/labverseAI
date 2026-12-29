@@ -1,5 +1,4 @@
-import { Printer, X, CheckCircle2, AlertTriangle } from "lucide-react";
-import { IS_MOCK_SIMULATOR } from "../adapter/SimulatorAdapter";
+import { Printer, X, CheckCircle2 } from "lucide-react";
 import type { SimulatorState } from "../adapter/types";
 import { EXPERIMENT_1A } from "../data/experiment1a";
 import { useLabStore } from "../store/useLabStore";
@@ -35,26 +34,32 @@ export function ResultsModal({
   );
 
   const circuitVerified =
-    !IS_MOCK_SIMULATOR && verifiedTotal === 16 && Boolean(simulatorState?.isCorrect);
+    verifiedTotal === 16 && Boolean(simulatorState?.isCorrect);
 
   const recommendations: string[] = [];
-  if (IS_MOCK_SIMULATOR) {
-    recommendations.push(
-      "Connect the real simulator (src/simulator/) to earn verified hardware completion."
-    );
-  }
   if (verifiedTotal < 16) {
     recommendations.push(
       "Run 'Check Circuit' to verify all 16 truth table combinations."
     );
   } else if (matchedRows < 16) {
     recommendations.push(
-      `Inspect the ${16 - matchedRows} mismatched truth table rows and check IC 7404 inverter wiring.`
+      `Inspect the ${16 - matchedRows} mismatched truth table rows and trace B' (7404 Pin 2), D' (7404 Pin 4), AB' (7408 Pin 3), and CD' (7408 Pin 6).`
     );
   }
-  if (mistakesEncountered.length > 0) {
+  const joinedMistakes = mistakesEncountered.join(" ").toLowerCase();
+  if (joinedMistakes.includes("missing +5v") || joinedMistakes.includes("missing gnd") || joinedMistakes.includes("reversed power")) {
     recommendations.push(
-      "Review the recorded circuit diagnostics before attempting Practice Mode."
+      "Always verify TTL power polarity before testing: Pin 14 connects to +5V (VCC) and Pin 7 connects to GND."
+    );
+  }
+  if (joinedMistakes.includes("short circuit") || joinedMistakes.includes("contention")) {
+    recommendations.push(
+      "Avoid tying two driving outputs together or shorting +5V to GND on the same wire net."
+    );
+  }
+  if (joinedMistakes.includes("floating") || joinedMistakes.includes("not wired")) {
+    recommendations.push(
+      "Ensure every active gate input and Switches 1–4 (A, B, C, D) are explicitly connected before verification."
     );
   }
   if (!latestViva) {
@@ -113,10 +118,6 @@ export function ResultsModal({
               {circuitVerified ? (
                 <span className="text-teal">
                   <CheckCircle2 size={15} /> Completed
-                </span>
-              ) : IS_MOCK_SIMULATOR ? (
-                <span className="text-amber">
-                  <AlertTriangle size={15} /> Demo Mode Only
                 </span>
               ) : (
                 "In Progress"

@@ -336,8 +336,12 @@ export function getStepTerminalHighlights(
       return [`SLOT:${s7404}:PIN:1`, `SLOT:${s7408}:PIN:1`, `SLOT:${s7432}:PIN:1`];
     case 5:
       return [
-        "VCC:1",
-        "GND:1",
+        `VCC:${s7404}`,
+        `GND:${s7404}`,
+        `VCC:${s7408}`,
+        `GND:${s7408}`,
+        `VCC:${s7432}`,
+        `GND:${s7432}`,
         `SLOT:${s7404}:PIN:14`,
         `SLOT:${s7404}:PIN:7`,
         `SLOT:${s7408}:PIN:14`,
@@ -381,7 +385,7 @@ export function getStepTerminalHighlights(
     case 10:
       return [`SLOT:${s7432}:PIN:3`, "OUT:1"];
     case 11:
-      return ["VCC:1"];
+      return ["VCC:5", "VCC:1"];
     case 12:
       return ["IN:1", "IN:2", "IN:3", "IN:4", "OUT:1"];
     default:
@@ -410,60 +414,98 @@ export function hasStepEvidence(
   const s7408 = state.ics.find((i) => i.type === "7408")?.slot;
   const s7432 = state.ics.find((i) => i.type === "7432")?.slot;
 
-  const hasWireBetween = (a: string, b: string) =>
+  const isPowerPin = (term: string) =>
+    term.endsWith(":PIN:7") || term.endsWith(":PIN:14");
+
+  const hasWireTouching = (term: string) =>
+    state.wires.some((w) => w.from === term || w.to === term);
+
+  const hasWireBetweenPrefixes = (aPrefix: string, bPrefix: string) =>
     state.wires.some(
-      (w) => (w.from === a && w.to === b) || (w.from === b && w.to === a)
+      (w) =>
+        (w.from.startsWith(aPrefix) && w.to.startsWith(bPrefix)) ||
+        (w.to.startsWith(aPrefix) && w.from.startsWith(bPrefix))
     );
-  const hasWireToPrefix = (prefix: string) =>
-    state.wires.some((w) => w.from.startsWith(prefix) || w.to.startsWith(prefix));
+
+  const countSignalWiresBetweenSlots = (slotA: number, slotB: number) =>
+    state.wires.filter((w) => {
+      if (isPowerPin(w.from) || isPowerPin(w.to)) return false;
+      const pA = `SLOT:${slotA}:`;
+      const pB = `SLOT:${slotB}:`;
+      return (
+        (w.from.startsWith(pA) && w.to.startsWith(pB)) ||
+        (w.to.startsWith(pA) && w.from.startsWith(pB))
+      );
+    }).length;
+
+  // Check electrical net reachability across wires (including internal VCC and GND buses)
+  const isConnectedToBus = (startTerminal: string, busPrefix: "VCC:" | "GND:"): boolean => {
+    const visited = new Set<string>([startTerminal]);
+    const queue: string[] = [startTerminal];
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      if (cur.startsWith(busPrefix)) return true;
+      for (const w of state.wires) {
+        if (w.from === cur && !visited.has(w.to)) {
+          visited.add(w.to);
+          queue.push(w.to);
+        } else if (w.to === cur && !visited.has(w.from)) {
+          visited.add(w.from);
+          queue.push(w.from);
+        }
+      }
+    }
+    return false;
+  };
 
   switch (stepId) {
     case 4:
       return has7404 && has7408 && has7432;
-    case 5:
-      return (
-        has7404 &&
-        has7408 &&
-        has7432 &&
-        state.wires.some((w) => w.from === "VCC:1" || w.to === "VCC:1") &&
-        state.wires.some((w) => w.from === "GND:1" || w.to === "GND:1")
+    case 5: {
+      if (s7404 === undefined || s7408 === undefined || s7432 === undefined) {
+        return false;
+      }
+      const hasPowerFault = state.diagnostics.some(
+        (d) => d.code === "POWER_SHORT" || d.code === "REVERSED_POWER"
       );
+      if (hasPowerFault) return false;
+      return [s7404, s7408, s7432].every(
+        (slot) =>
+          isConnectedToBus(`SLOT:${slot}:PIN:14`, "VCC:") &&
+          isConnectedToBus(`SLOT:${slot}:PIN:7`, "GND:")
+      );
+    }
     case 6:
       return (
         s7404 !== undefined &&
-        hasWireToPrefix(`SLOT:${s7404}:`) &&
-        state.wires.some((w) => w.from === "IN:2" || w.to === "IN:2") &&
-        state.wires.some((w) => w.from === "IN:4" || w.to === "IN:4")
+        hasWireBetweenPrefixes("IN:2", `SLOT:${s7404}:`) &&
+        hasWireBetweenPrefixes("IN:4", `SLOT:${s7404}:`)
       );
     case 7:
       return (
+        s7404 !== undefined &&
         s7408 !== undefined &&
-        state.wires.some((w) => w.from === "IN:1" || w.to === "IN:1") &&
-        hasWireToPrefix(`SLOT:${s7408}:`)
+        hasWireBetweenPrefixes("IN:1", `SLOT:${s7408}:`) &&
+        countSignalWiresBetweenSlots(s7404, s7408) >= 1
       );
     case 8:
       return (
+        s7404 !== undefined &&
         s7408 !== undefined &&
-        state.wires.some((w) => w.from === "IN:3" || w.to === "IN:3") &&
-        state.wires.filter((w) => w.to.startsWith(`SLOT:${s7408}:`)).length >= 4
+        hasWireBetweenPrefixes("IN:3", `SLOT:${s7408}:`) &&
+        countSignalWiresBetweenSlots(s7404, s7408) >= 2
       );
     case 9:
       return (
         s7408 !== undefined &&
         s7432 !== undefined &&
-        state.wires.some(
-          (w) =>
-            (w.from.startsWith(`SLOT:${s7408}:`) &&
-              w.to.startsWith(`SLOT:${s7432}:`)) ||
-            (w.to.startsWith(`SLOT:${s7408}:`) &&
-              w.from.startsWith(`SLOT:${s7432}:`))
-        )
+        countSignalWiresBetweenSlots(s7408, s7432) >= 2
       );
     case 10:
       return (
         s7432 !== undefined &&
-        (hasWireBetween(`SLOT:${s7432}:PIN:3`, "OUT:1") ||
-          state.wires.some((w) => w.from === "OUT:1" || w.to === "OUT:1"))
+        hasWireTouching("OUT:1") &&
+        hasWireBetweenPrefixes(`SLOT:${s7432}:`, "OUT:1")
       );
     case 11:
       return state.power;
@@ -472,7 +514,7 @@ export function hasStepEvidence(
     case 13:
       return extras.recordedCount > 0;
     case 14:
-      return state.truthTable.length === 16;
+      return state.truthTable.length === 16 && state.isCorrect;
     case 15:
       return extras.vivaCompleted;
     default:
