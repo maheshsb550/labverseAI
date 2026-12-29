@@ -323,4 +323,34 @@ describe("Simulator Store — Undo, Redo, Reset & Stale Verification Invalidatio
     expect(store.getState().wires).toHaveLength(0);
     expect(store.getState().inputs.every((v) => v === 0)).toBe(true);
   });
+
+  it("handles trainer power OFF, unused socket pins, and IC move/replace/switch toggles", () => {
+    const store = createSimulatorStore();
+    store.getState().loadDemo();
+
+    // Toggle switches A=1, B=0, C=0, D=0 -> Y = AB' + CD' = 1
+    store.getState().setInput(0, 1);
+    expect(store.getState().evaluation.outputs[0]).toBe(1);
+
+    // Turning power OFF forces all LED outputs to Z and fails verification
+    store.getState().setPower(false);
+    expect(store.getState().evaluation.outputs.every((o) => o === "Z")).toBe(true);
+    expect(store.getState().diagnostics.some((d) => d.code === "POWER_OFF")).toBe(true);
+    expect(store.getState().verify().isCorrect).toBe(false);
+
+    // Turning power back ON restores live evaluation
+    store.getState().setPower(true);
+    expect(store.getState().evaluation.outputs[0]).toBe(1);
+
+    // Wiring to unused bottom socket row (pins 15/16) emits UNUSED_SOCKET_PIN warning
+    expect(store.getState().addWire("IN:5", "SLOT:1:PIN:15").ok).toBe(true);
+    expect(store.getState().diagnostics.some((d) => d.code === "UNUSED_SOCKET_PIN")).toBe(true);
+
+    // Moving IC to free slot 4 succeeds, replacing IC updates type
+    const ic1Id = store.getState().ics[0].id;
+    expect(store.getState().moveIC(ic1Id, 4).ok).toBe(true);
+    expect(store.getState().ics.find((ic) => ic.id === ic1Id)?.slot).toBe(4);
+    store.getState().replaceIC(4, "7432");
+    expect(store.getState().ics.find((ic) => ic.slot === 4)?.type).toBe("7432");
+  });
 });

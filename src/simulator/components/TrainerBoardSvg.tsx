@@ -46,7 +46,7 @@ export interface DraggingICState {
 }
 
 interface TrainerBoardSvgProps {
-  svgRef: React.RefObject<SVGSVGElement>;
+  svgRef: React.RefObject<SVGSVGElement | null>;
   mode: "guided" | "practice";
   power: boolean;
   inputs: number[];
@@ -1633,8 +1633,8 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
           })}
         </g>
 
-        {/* ================= ALL INTERACTIVE CYLINDRICAL FEMALE TERMINALS ================= */}
-        <g>
+        {/* ================= ALL CYLINDRICAL FEMALE TERMINALS (VISUAL LAYER) ================= */}
+        <g pointerEvents="none">
           {BOARD_TERMINALS.map((term) => {
             const conn = connectedTerminalCounts.get(term.id);
             const isHovered = hoveredTerminalId === term.id;
@@ -1648,28 +1648,7 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
                 : "url(#lv-term-green)";
 
             return (
-              <g
-                key={term.id}
-                className="lv-sim-terminal"
-                data-terminal-id={term.id}
-                onPointerDown={(e) => onTerminalPointerDown(e, term.id)}
-                onPointerUp={(e) => onTerminalPointerUp(e, term.id)}
-                onMouseEnter={(e) =>
-                  onTerminalHover(term.id, {
-                    ...getTerminalTooltip(term, icsBySlot, evaluation, mode),
-                    clientX: e.clientX,
-                    clientY: e.clientY,
-                  })
-                }
-                onMouseMove={(e) =>
-                  onTerminalHover(term.id, {
-                    ...getTerminalTooltip(term, icsBySlot, evaluation, mode),
-                    clientX: e.clientX,
-                    clientY: e.clientY,
-                  })
-                }
-                onMouseLeave={() => onTerminalHover(null, null)}
-              >
+              <g key={term.id}>
                 {/* Diagnostic / External Highlight Ring */}
                 {isHighlighted && (
                   <circle
@@ -1741,9 +1720,6 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
                     strokeWidth="1.2"
                   />
                 )}
-
-                {/* Enlarged Invisible Hit Area for effortless wiring */}
-                <circle cx={term.x} cy={term.y} r="14" fill="transparent" />
               </g>
             );
           })}
@@ -1770,6 +1746,9 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
               <g
                 key={wire.id}
                 className={`lv-sim-wire-group ${isSelected ? "lv-sim-wire-selected" : ""}`}
+                onPointerDown={(e) => {
+                  if (e.button === 0) e.stopPropagation();
+                }}
                 onClick={(e) => onWireClick(e, wire.id)}
                 onDoubleClick={(e) => onWireDelete(e, wire.id)}
                 onMouseEnter={(e) =>
@@ -1889,6 +1868,39 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
               />
             </g>
           )}
+        </g>
+
+        {/* ================= INTERACTIVE TERMINAL HIT LAYER (ABOVE WIRE ENDPOINTS) ================= */}
+        {/* Placed above wires so multi-wire fan-out and daisy-chain connections always snap cleanly */}
+        <g>
+          {BOARD_TERMINALS.map((term) => (
+            <circle
+              key={`hit-${term.id}`}
+              cx={term.x}
+              cy={term.y}
+              r="12"
+              fill="transparent"
+              className="lv-sim-terminal"
+              data-terminal-id={term.id}
+              onPointerDown={(e) => onTerminalPointerDown(e, term.id)}
+              onPointerUp={(e) => onTerminalPointerUp(e, term.id)}
+              onMouseEnter={(e) =>
+                onTerminalHover(term.id, {
+                  ...getTerminalTooltip(term, icsBySlot, evaluation, mode),
+                  clientX: e.clientX,
+                  clientY: e.clientY,
+                })
+              }
+              onMouseMove={(e) =>
+                onTerminalHover(term.id, {
+                  ...getTerminalTooltip(term, icsBySlot, evaluation, mode),
+                  clientX: e.clientX,
+                  clientY: e.clientY,
+                })
+              }
+              onMouseLeave={() => onTerminalHover(null, null)}
+            />
+          ))}
         </g>
 
         {/* ================= FLOATING GHOST IC WHILE DRAGGING ================= */}
