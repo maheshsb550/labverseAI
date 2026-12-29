@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bot,
@@ -20,6 +20,7 @@ import {
   useChemistryStore,
 } from "../store/useChemistryStore";
 import {
+  checkTutorHealth,
   getStatusLabel,
   streamTutorRequest,
   type TutorConnectionStatus,
@@ -55,9 +56,21 @@ export const AssistantPanel: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<TutorConnectionStatus>("offline");
   const [sourceNote, setSourceNote] = useState(
-    "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI."
+    "Checking Gemini AI connection..."
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkTutorHealth().then((h) => {
+      if (!active) return;
+      setStatus(h.status);
+      setSourceNote(h.note);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);

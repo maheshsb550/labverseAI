@@ -168,6 +168,43 @@ export async function streamTutorRequest(
   }
 }
 
+export async function checkTutorHealth(): Promise<{
+  status: TutorConnectionStatus;
+  model?: string;
+  note: string;
+}> {
+  try {
+    const res = await fetch("/api/health", { method: "GET" });
+    if (!res.ok) {
+      return {
+        status: "error",
+        note: `AI health check returned HTTP ${res.status}.`,
+      };
+    }
+    const data = (await res.json()) as {
+      ok?: boolean;
+      geminiConfigured?: boolean;
+      model?: string;
+    };
+    if (data.geminiConfigured) {
+      return {
+        status: "online",
+        model: data.model,
+        note: "",
+      };
+    }
+    return {
+      status: "offline",
+      note: "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI.",
+    };
+  } catch {
+    return {
+      status: "error",
+      note: "Could not reach /api/health — using offline guidance.",
+    };
+  }
+}
+
 export function getStatusLabel(status: TutorConnectionStatus): string {
   switch (status) {
     case "online":

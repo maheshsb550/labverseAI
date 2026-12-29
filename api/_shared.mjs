@@ -1,10 +1,21 @@
 import { GoogleGenAI } from "@google/genai";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-helium";
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 const MAX_HISTORY_TURNS = 16;
 
 export function getGeminiModel() {
-  return process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const configured = process.env.GEMINI_MODEL?.trim();
+  // Guard against non-public placeholder model names
+  if (!configured || configured === "gemini-helium") {
+    return DEFAULT_GEMINI_MODEL;
+  }
+  return configured;
+}
+
+function getCandidateModels() {
+  const primary = getGeminiModel();
+  return [primary, ...FALLBACK_MODELS.filter((m) => m !== primary)];
 }
 
 const SHARED_PERSONA_RULES = `
@@ -136,51 +147,52 @@ export async function runTutorRequest(body) {
     };
   }
 
-  const model = getGeminiModel();
-  try {
-    const client = new GoogleGenAI({ apiKey });
-    const systemInstruction = resolveSubjectSystemInstruction(context);
-    const contents = [
-      ...normalizeHistory(history),
-      { role: "user", parts: [{ text: buildUserTurnText(question, context) }] },
-    ];
+  const systemInstruction = resolveSubjectSystemInstruction(context);
+  const contents = [
+    ...normalizeHistory(history),
+    { role: "user", parts: [{ text: buildUserTurnText(question, context) }] },
+  ];
 
-    const response = await client.models.generateContent({
-      model,
-      contents,
-      config: { systemInstruction },
-    });
-
-    const reply = response.text?.trim();
-    if (!reply) {
-      return {
-        status: 200,
-        payload: {
-          offlineFallback: true,
-          errorType: "connection_error",
-          reason: "Empty response from Gemini API.",
-        },
-      };
-    }
-
-    return {
-      status: 200,
-      payload: {
-        offlineFallback: false,
+  const client = new GoogleGenAI({ apiKey });
+  let lastErr = null;
+  for (const model of getCandidateModels()) {
+    try {
+      const response = await client.models.generateContent({
         model,
-        reply,
-      },
-    };
-  } catch (err) {
-    const classified = classifyGeminiError(err);
-    return {
-      status: 200,
-      payload: {
-        offlineFallback: true,
-        ...classified,
-      },
-    };
+        contents,
+        config: { systemInstruction },
+      });
+
+      const reply = response.text?.trim();
+      if (reply) {
+        return {
+          status: 200,
+          payload: {
+            offlineFallback: false,
+            model,
+            reply,
+          },
+        };
+      }
+      lastErr = new Error("Empty response from Gemini API.");
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err instanceof Error ? err.message : err).toLowerCase();
+      // Only retry with fallback model if the model itself was not found / unsupported
+      if (!msg.includes("not found") && !msg.includes("404") && !msg.includes("unsupported")) {
+        break;
+      }
+    }
   }
+
+  const classified = classifyGeminiError(lastErr || new Error("Gemini request failed"));
+  return {
+    status: 200,
+    payload: {
+      offlineFallback: true,
+      ...classified,
+    },
+  };
 }
 
 export async function streamTutorRequest(body, res) {
@@ -211,51 +223,64 @@ export async function streamTutorRequest(body, res) {
     res.write(`data: ${JSON.stringify(obj)}\n\n`);
   };
 
-  try {
-    const client = new GoogleGenAI({ apiKey });
-    const stream = await client.models.generateContentStream({
-      model,
-      contents,
-      config: { systemInstruction },
-    });
+  const client = new GoogleGenAI({ apiKey });
+  let lastErr = null;
+  for (const model of getCandidateModels()) {
+    try {
+      const stream = await client.models.generateContentStream({
+        model,
+        contents,
+        config: { systemInstruction },
+      });
 
-    res.statusCode = 200;
-    setCorsHeaders(res);
-    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
+      if (!res.headersSent) {
+        res.statusCode = 200;
+        setCorsHeaders(res);
+        res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("Connection", "keep-alive");
+        res.flushHeaders?.();
+      }
 
-    let emitted = false;
-    for await (const chunk of stream) {
-      const text = chunk?.text ?? "";
-      if (text) {
-        emitted = true;
-        writeEvent({ type: "delta", text });
+      let emitted = false;
+      for await (const chunk of stream) {
+        const text = chunk?.text ?? "";
+        if (text) {
+          emitted = true;
+          writeEvent({ type: "delta", text });
+        }
+      }
+
+      if (!emitted) {
+        writeEvent({
+          type: "error",
+          offlineFallback: true,
+          errorType: "connection_error",
+          reason: "Empty stream response from Gemini API.",
+        });
+      } else {
+        writeEvent({ type: "done", model });
+      }
+      res.end();
+      return;
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err instanceof Error ? err.message : err).toLowerCase();
+      if (res.headersSent || (!msg.includes("not found") && !msg.includes("404") && !msg.includes("unsupported"))) {
+        break;
       }
     }
+  }
 
-    if (!emitted) {
-      writeEvent({
-        type: "error",
-        offlineFallback: true,
-        errorType: "connection_error",
-        reason: "Empty stream response from Gemini API.",
-      });
-    } else {
-      writeEvent({ type: "done", model });
-    }
+  const classified = classifyGeminiError(lastErr || new Error("Gemini request failed"));
+  if (!res.headersSent) {
+    sendJson(res, 200, {
+      offlineFallback: true,
+      ...classified,
+    });
+  } else {
+    writeEvent({ type: "error", offlineFallback: true, ...classified });
     res.end();
-  } catch (err) {
-    const classified = classifyGeminiError(err);
-    if (!res.headersSent) {
-      sendJson(res, 200, {
-        offlineFallback: true,
-        ...classified,
-      });
-    } else {
-      writeEvent({ type: "error", offlineFallback: true, ...classified });
-      res.end();
-    }
   }
 }
 

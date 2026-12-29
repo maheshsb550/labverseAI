@@ -19,6 +19,7 @@ import { useLabStore } from "../store/useLabStore";
 import { runLocalInstructor } from "../ai/localInstructor";
 import { useVoiceAssistant } from "../ai/useVoiceAssistant";
 import {
+  checkTutorHealth,
   getStatusLabel,
   streamTutorRequest,
   type TutorConnectionStatus,
@@ -68,9 +69,21 @@ export function AiTutorTab({
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<TutorConnectionStatus>("offline");
   const [statusNote, setStatusNote] = useState<string>(
-    "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI."
+    "Checking Gemini AI connection..."
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkTutorHealth().then((h) => {
+      if (!active) return;
+      setStatus(h.status);
+      setStatusNote(h.note);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);

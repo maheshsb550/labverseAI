@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -24,6 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  checkTutorHealth,
   getStatusLabel,
   streamTutorRequest,
   type TutorConnectionStatus,
@@ -137,9 +138,21 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
   const [chatLoading, setChatLoading] = useState(false);
   const [tutorStatus, setTutorStatus] = useState<TutorConnectionStatus>("offline");
   const [tutorNote, setTutorNote] = useState(
-    "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI."
+    "Checking Gemini AI connection..."
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void checkTutorHealth().then((h) => {
+      if (!active) return;
+      setTutorStatus(h.status);
+      setTutorNote(h.note);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const abortRef = useRef<AbortController | null>(null);
   const welcomeMsg: ChatMsg = {
     id: "iot-welcome",
