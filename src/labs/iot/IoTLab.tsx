@@ -10,6 +10,7 @@ import {
   Redo2,
   RotateCcw,
   ShieldCheck,
+  Square,
   Trash2,
   Undo2,
   X,
@@ -168,6 +169,7 @@ export const IoTLab: React.FC<LabProps> = ({
     onLabStateChange({
       subjectId: IOT_EXPERIMENT.subjectId,
       experimentId: IOT_EXPERIMENT.experimentId,
+      mode,
       currentStep,
       completedStepIds,
       selectedComponent: selComp ? selComp.type : pendingComponentType,
@@ -179,6 +181,7 @@ export const IoTLab: React.FC<LabProps> = ({
     });
   }, [
     onLabStateChange,
+    mode,
     currentStep,
     completedStepIds,
     components,
@@ -534,6 +537,21 @@ export const IoTLab: React.FC<LabProps> = ({
           >
             <Power size={13} />
             <span>{usbPower ? "USB Power ON" : "USB Power OFF"}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`iot-btn ${simulationRunning ? "iot-btn-secondary" : "iot-btn-primary"}`}
+            data-guide-id="iot-run"
+            onClick={() =>
+              simulationRunning
+                ? useStore.getState().stopSimulation()
+                : useStore.getState().startSimulation()
+            }
+            title={simulationRunning ? "Pause simulated ESP32 execution" : "Run simulated ESP32 execution"}
+          >
+            {simulationRunning ? <Square size={12} /> : <Play size={12} />}
+            <span>{simulationRunning ? "Running" : "Run"}</span>
           </button>
 
           <button

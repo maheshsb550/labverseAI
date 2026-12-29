@@ -267,7 +267,11 @@
   animation: lvFloatMed 4.2s ease-in-out infinite;
 }
 
-.labverse-home.lv-reduced-motion *,
+.labverse-home.lv-reduced-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .labverse-home * {
     animation: none !important;

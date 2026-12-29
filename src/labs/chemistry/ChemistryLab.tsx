@@ -277,6 +277,7 @@ export const ChemistryLab: React.FC<LabProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "observations"}
+                data-guide-id={activeTab !== "observations" ? "chem-calculate" : undefined}
                 className={`chem-tab ${
                   activeTab === "observations" ? "is-active" : ""
                 }`}

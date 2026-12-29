@@ -55,7 +55,6 @@ export const CodeSerialPanel: React.FC<CodeSerialPanelProps> = ({
         <button
           type="button"
           className={`iot-btn iot-btn-primary ${simulationRunning ? "is-running" : ""}`}
-          data-guide-id="iot-run"
           onClick={onRun}
           disabled={simulationRunning}
         >

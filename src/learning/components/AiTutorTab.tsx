@@ -100,6 +100,8 @@ export function AiTutorTab({
           body: JSON.stringify({
             question: text,
             context: {
+              subjectId: "ddco",
+              experimentId: "ddco-exp-01",
               mode,
               currentStep,
               simulatorState: effectiveState,
