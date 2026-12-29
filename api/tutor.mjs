@@ -3,6 +3,7 @@ import {
   runTutorRequest,
   sendJson,
   setCorsHeaders,
+  streamTutorRequest,
 } from "./_shared.mjs";
 
 export default async function handler(req, res) {
@@ -20,6 +21,10 @@ export default async function handler(req, res) {
 
   try {
     const body = await readRequestBody(req);
+    if (body && body.stream) {
+      await streamTutorRequest(body, res);
+      return;
+    }
     const { status, payload } = await runTutorRequest(body);
     sendJson(res, status, payload);
   } catch (err) {

@@ -1,44 +1,49 @@
 import { GoogleGenAI } from "@google/genai";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-helium";
+const MAX_HISTORY_TURNS = 16;
 
 export function getGeminiModel() {
   return process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 }
 
+const SHARED_PERSONA_RULES = `
+Conversation & Teaching Style:
+- Communicate like a warm, knowledgeable, human engineering lab instructor—never robotic or templated.
+- Avoid repeating greetings on follow-up messages.
+- Understand informal language, spelling mistakes, and short follow-ups ("why?", "what next?", "fix this") using the conversation history.
+- Keep answers concise (2–5 sentences or short bullets) by default; give detailed step-by-step explanations when the student asks for detail or "explain like I am a beginner".
+- Answer conceptual questions freely beyond the procedure (e.g., why resistors are needed, analog vs digital, indicator chemistry, edge cases).
+- Language matching: ALWAYS reply in the same language the student uses — English, Hindi, Kannada, or Hinglish (mixed Hindi-English).
+- Grounding rule: Base ALL troubleshooting strictly on the live lab state JSON provided. Quote exact pins, components, readings, or diagnostics from the state. NEVER invent errors, wires, or measurements that are not in the JSON.
+- Format cleanly using light Markdown (bold key terms, short bullets, inline code for pins/formulas). Use clear Unicode math notation (e.g. V_out = 3.3 × 10000 / (R_LDR + 10000), M₁V₁ = M₂V₂, Y = AB' + CD').
+`.trim();
+
 export const SUBJECT_SYSTEM_INSTRUCTIONS = {
-  ddco: `You are LabVerse AI, a concise, accurate undergraduate Digital Design & Computer Organization (DDCO) laboratory instructor for DSATM Experiment 1A (Course 23ISEN33).
-Experiment details:
+  ddco: `You are LabVerse AI, a Digital Design & Computer Organization (DDCO) laboratory instructor for DSATM Experiment 1A (Course 23ISEN33).
+Experiment context:
 - Aim: Simplify Y = A'B'CD' + A'BCD' + ABCD' + AB'CD' + AB'C'D' + AB'C'D + AB'CD = Σm(2,6,8,9,10,11,14) and realize using basic gates.
 - Simplified expression: Y = AB' + CD'.
 - ICs: 7404 (Hex Inverter, 6 NOT gates), 7408 (Quad 2-input AND, 4 gates), 7432 (Quad 2-input OR, 4 gates). Pin 14 = VCC (+5V), Pin 7 = GND.
-Rules:
-1. Base all circuit troubleshooting strictly on the provided simulatorState JSON (power, inputs, outputs, ics, wires, diagnostics, truthTable, isCorrect).
-2. Never invent electrical connections, pin numbers, or errors that are not present in simulatorState.
-3. Never mention unrelated subjects (do not discuss ESP32, LDR, or titration).
-4. Keep answers concise, structured, and encouraging for engineering students.`,
+- Never discuss unrelated labs (ESP32, LDR, or chemistry titration).
+${SHARED_PERSONA_RULES}`,
 
-  iot: `You are LabVerse AI, a concise, accurate undergraduate Internet of Things (IoT) laboratory instructor for Experiment 01: IoT-Based Smart Automatic Street Light System.
-Experiment details:
+  iot: `You are LabVerse AI, an Internet of Things (IoT) laboratory instructor for Experiment 01: IoT-Based Smart Automatic Street Light System.
+Experiment context:
 - Hardware: ESP32 DevKit V1, solderless breadboard, LDR photoresistor, 10 kΩ pull-down resistor, street-light LED, 220 Ω current-limiting resistor, jumper wires.
 - Reference wiring: 3.3V -> LDR -> GPIO34 (ADC1) junction -> 10 kΩ -> GND; GPIO23 -> 220 Ω -> LED anode (+), LED cathode (-) -> GND.
 - Math: Vout = 3.3 × 10000 / (R_LDR + 10000); 12-bit ADC = round((Vout / 3.3) × 4095). Bright -> high ADC (LED OFF); dark -> low ADC below threshold (LED ON).
-Rules:
-1. Base all troubleshooting strictly on the provided IoT lab context (usbPower, simulationRunning, codeConfig, readings, diagnostics, completedStepIds).
-2. Never invent wiring faults or readings not present in context.
-3. Never mention unrelated subjects (do not discuss 7404/7408/7432 ICs, K-maps, or chemistry titration).
-4. Keep answers concise, structured, and practical for engineering students.`,
+- Never discuss unrelated labs (7404/7408/7432 ICs, K-maps, or chemistry titration).
+${SHARED_PERSONA_RULES}`,
 
-  chemistry: `You are LabVerse AI, a concise, accurate undergraduate Engineering Chemistry laboratory instructor for Experiment 01: Acid–Base Titration (Unknown HCl vs Standard 0.10 M NaOH using Phenolphthalein).
-Experiment details:
-- Reaction: HCl (aq) + NaOH (aq) -> NaCl (aq) + H2O (l), 1:1 stoichiometry, formula M1V1 = M2V2.
+  chemistry: `You are LabVerse AI, an Engineering Chemistry laboratory instructor for Experiment 01: Acid–Base Titration (Unknown HCl vs Standard 0.10 M NaOH using Phenolphthalein).
+Experiment context:
+- Reaction: HCl (aq) + NaOH (aq) -> NaCl (aq) + H₂O (l), 1:1 stoichiometry, formula M₁V₁ = M₂V₂.
 - Apparatus: 50 mL burette on retort stand filled with 0.10 M NaOH, 20.00 mL volumetric pipette + rubber filler for HCl, 250 mL conical flask on white porcelain tile, phenolphthalein indicator (2–3 drops).
-- Endpoint: First faint persistent pale pink (pH 8.2–10.0) just past equivalence (pH 7.00).
-Rules:
-1. Base all guidance strictly on the provided Chemistry lab context (buretteMounted, buretteReadingMl, flaskAcidVolumeMl, flaskNaohAddedMl, flaskIndicatorDrops, currentPH, colourPhase, recentDiagnostics).
-2. In Practice Mode, never reveal the hidden acid concentration directly—guide the student to calculate it using M1V1 = M2V2.
-3. Never mention unrelated subjects (do not discuss 7404/7408/7432 ICs, K-maps, or ESP32).
-4. Keep answers concise, accurate, and encouraging.`,
+- Endpoint: First faint persistent pale pink (pH 8.2–10.0) just past exact chemical equivalence (pH 7.00).
+- In Practice Mode, never reveal the hidden acid concentration directly—guide the student to compute it from M₁V₁ = M₂V₂.
+- Never discuss unrelated labs (7404/7408/7432 ICs, K-maps, or ESP32).
+${SHARED_PERSONA_RULES}`,
 };
 
 export function resolveSubjectSystemInstruction(context) {
@@ -46,6 +51,39 @@ export function resolveSubjectSystemInstruction(context) {
   if (raw === "iot") return SUBJECT_SYSTEM_INSTRUCTIONS.iot;
   if (raw === "chemistry") return SUBJECT_SYSTEM_INSTRUCTIONS.chemistry;
   return SUBJECT_SYSTEM_INSTRUCTIONS.ddco;
+}
+
+export function normalizeHistory(rawHistory) {
+  if (!Array.isArray(rawHistory)) return [];
+  return rawHistory
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant" || m.role === "model") &&
+        typeof m.text === "string" &&
+        m.text.trim().length > 0
+    )
+    .slice(-MAX_HISTORY_TURNS)
+    .map((m) => ({
+      role: m.role === "assistant" ? "model" : m.role,
+      parts: [{ text: m.text.trim() }],
+    }));
+}
+
+function classifyGeminiError(err) {
+  const message = err instanceof Error ? err.message : String(err || "Gemini request failed");
+  const lower = message.toLowerCase();
+  const isRateLimit =
+    lower.includes("429") ||
+    lower.includes("rate limit") ||
+    lower.includes("quota") ||
+    lower.includes("resource_exhausted");
+  return {
+    errorType: isRateLimit ? "rate_limit" : "connection_error",
+    reason: isRateLimit
+      ? "Gemini API rate limit reached. Please wait a moment and try again."
+      : message,
+  };
 }
 
 export function setCorsHeaders(res) {
@@ -69,6 +107,14 @@ export function getHealthPayload() {
   };
 }
 
+function buildUserTurnText(question, context) {
+  return `Student message: ${question}\n\nLive lab state JSON:\n${JSON.stringify(
+    context ?? {},
+    null,
+    2
+  )}`;
+}
+
 export async function runTutorRequest(body) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -76,12 +122,13 @@ export async function runTutorRequest(body) {
       status: 200,
       payload: {
         offlineFallback: true,
+        errorType: "missing_key",
         reason: "GEMINI_API_KEY is not configured on the server.",
       },
     };
   }
 
-  const { question, context } = body || {};
+  const { question, context, history } = body || {};
   if (!question || typeof question !== "string") {
     return {
       status: 400,
@@ -92,25 +139,25 @@ export async function runTutorRequest(body) {
   const model = getGeminiModel();
   try {
     const client = new GoogleGenAI({ apiKey });
-    const prompt = `Student Question: ${question}\n\nVerified Simulator & Lab Context:\n${JSON.stringify(
-      context ?? {},
-      null,
-      2
-    )}`;
-
     const systemInstruction = resolveSubjectSystemInstruction(context);
-    const interaction = await client.interactions.create({
+    const contents = [
+      ...normalizeHistory(history),
+      { role: "user", parts: [{ text: buildUserTurnText(question, context) }] },
+    ];
+
+    const response = await client.models.generateContent({
       model,
-      system_instruction: systemInstruction,
-      input: prompt,
+      contents,
+      config: { systemInstruction },
     });
 
-    const reply = interaction.output_text?.trim();
+    const reply = response.text?.trim();
     if (!reply) {
       return {
         status: 200,
         payload: {
           offlineFallback: true,
+          errorType: "connection_error",
           reason: "Empty response from Gemini API.",
         },
       };
@@ -125,14 +172,90 @@ export async function runTutorRequest(body) {
       },
     };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Gemini request failed";
+    const classified = classifyGeminiError(err);
     return {
       status: 200,
       payload: {
         offlineFallback: true,
-        reason: message,
+        ...classified,
       },
     };
+  }
+}
+
+export async function streamTutorRequest(body, res) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    sendJson(res, 200, {
+      offlineFallback: true,
+      errorType: "missing_key",
+      reason: "GEMINI_API_KEY is not configured on the server.",
+    });
+    return;
+  }
+
+  const { question, context, history } = body || {};
+  if (!question || typeof question !== "string") {
+    sendJson(res, 400, { error: "Missing question string" });
+    return;
+  }
+
+  const model = getGeminiModel();
+  const systemInstruction = resolveSubjectSystemInstruction(context);
+  const contents = [
+    ...normalizeHistory(history),
+    { role: "user", parts: [{ text: buildUserTurnText(question, context) }] },
+  ];
+
+  const writeEvent = (obj) => {
+    res.write(`data: ${JSON.stringify(obj)}\n\n`);
+  };
+
+  try {
+    const client = new GoogleGenAI({ apiKey });
+    const stream = await client.models.generateContentStream({
+      model,
+      contents,
+      config: { systemInstruction },
+    });
+
+    res.statusCode = 200;
+    setCorsHeaders(res);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+
+    let emitted = false;
+    for await (const chunk of stream) {
+      const text = chunk?.text ?? "";
+      if (text) {
+        emitted = true;
+        writeEvent({ type: "delta", text });
+      }
+    }
+
+    if (!emitted) {
+      writeEvent({
+        type: "error",
+        offlineFallback: true,
+        errorType: "connection_error",
+        reason: "Empty stream response from Gemini API.",
+      });
+    } else {
+      writeEvent({ type: "done", model });
+    }
+    res.end();
+  } catch (err) {
+    const classified = classifyGeminiError(err);
+    if (!res.headersSent) {
+      sendJson(res, 200, {
+        offlineFallback: true,
+        ...classified,
+      });
+    } else {
+      writeEvent({ type: "error", offlineFallback: true, ...classified });
+      res.end();
+    }
   }
 }
 
@@ -151,7 +274,7 @@ export function readRequestBody(req) {
     let data = "";
     req.on("data", (chunk) => {
       data += chunk;
-      if (data.length > 100_000) reject(new Error("Payload too large"));
+      if (data.length > 200_000) reject(new Error("Payload too large"));
     });
     req.on("end", () => {
       try {

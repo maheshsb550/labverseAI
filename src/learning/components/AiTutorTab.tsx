@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bot,
+  Check,
+  Copy,
   Mic,
   MicOff,
   Send,
   Square,
+  Trash2,
   Volume2,
   VolumeX,
   WifiOff,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import type { SimulatorHandle, SimulatorState } from "../adapter/types";
 import { useLabStore } from "../store/useLabStore";
 import { runLocalInstructor } from "../ai/localInstructor";
 import { useVoiceAssistant } from "../ai/useVoiceAssistant";
+import {
+  getStatusLabel,
+  streamTutorRequest,
+  type TutorConnectionStatus,
+} from "../../ai/tutorClient";
+import { TutorMessageContent } from "../../ai/TutorMessageContent";
 
 export interface ChatMessage {
   id: string;
@@ -30,13 +40,19 @@ interface AiTutorTabProps {
   onVerify: () => SimulatorState | undefined;
 }
 
+const WELCOME_MSG: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  text: "Ask me anything about **Experiment 1A** (`Y = AB' + CD'`), wiring your `7404`/`7408`/`7432` ICs, K-maps, or debugging what's on your board right now. English, Hindi, Kannada, or Hinglish all work!",
+  source: "offline",
+};
+
 const SUGGESTED_QUESTIONS = [
   "What should I do next?",
-  "Explain this IC.",
-  "Why is my output incorrect?",
+  "Why is this not working?",
+  "Explain 7404, 7408 & 7432 like I am a beginner",
   "Check my circuit.",
   "Explain the K-map.",
-  "Start my viva.",
 ];
 
 export function AiTutorTab({
@@ -47,29 +63,46 @@ export function AiTutorTab({
   onVerify,
 }: AiTutorTabProps) {
   const { mode, currentStep, setActiveTab, nextStep, prevStep } = useLabStore();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Hello! I am your DDCO Lab Instructor for Experiment 1A (Y = AB' + CD'). Ask me about K-map simplification, IC 7404/7408/7432 wiring, or click a quick question below.",
-      source: "offline",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isOfflineMode, setIsOfflineMode] = useState(true);
-  const [offlineReason, setOfflineReason] = useState<string>(
-    "Local rule-based instructor active (connect GEMINI_API_KEY on server for Gemini AI)."
+  const [status, setStatus] = useState<TutorConnectionStatus>("offline");
+  const [statusNote, setStatusNote] = useState<string>(
+    "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI."
   );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+  messagesRef.current = messages;
+
+  const stopGenerating = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+  }, []);
+
+  const handleCopy = useCallback(async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1400);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  }, []);
+
+  const handleClear = useCallback(() => {
+    stopGenerating();
+    setMessages([WELCOME_MSG]);
+  }, [stopGenerating]);
 
   const handleVoiceCommandOrAsk = useCallback(
     async (text: string) => {
       const normalized = text.toLowerCase().trim().replace(/[.!?]+$/, "");
       let effectiveState = simulatorState;
 
-      // Voice / text quick navigation commands
       if (normalized === "next step") {
         nextStep();
       } else if (normalized === "previous step") {
@@ -82,71 +115,91 @@ export function AiTutorTab({
         setActiveTab("viva");
       }
 
+      const historySnapshot = messagesRef.current
+        .filter((m) => m.id !== "welcome")
+        .map((m) => ({ role: m.role, text: m.text }));
+
       const userMsg: ChatMessage = {
         id: `u-${Date.now()}`,
         role: "user",
         text,
       };
-      setMessages((prev) => [...prev, userMsg]);
+      const assistantId = `a-${Date.now() + 1}`;
+      setMessages((prev) => [
+        ...prev,
+        userMsg,
+        { id: assistantId, role: "assistant", text: "", source: "gemini" },
+      ]);
       setLoading(true);
 
-      let replyText = "";
-      let source: "gemini" | "offline" = "offline";
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-      try {
-        const res = await fetch("/api/tutor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            question: text,
-            context: {
-              subjectId: "ddco",
-              experimentId: "ddco-exp-01",
-              mode,
-              currentStep,
-              simulatorState: effectiveState,
-            },
-          }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as {
-            offlineFallback?: boolean;
-            reply?: string;
-            reason?: string;
-          };
-          if (!data.offlineFallback && data.reply) {
-            replyText = data.reply;
-            source = "gemini";
-            setIsOfflineMode(false);
-            setOfflineReason("");
-          } else if (data.reason) {
-            setIsOfflineMode(true);
-            setOfflineReason(data.reason);
-          }
-        }
-      } catch {
-        setIsOfflineMode(true);
-        setOfflineReason("Server endpoint unreachable — using local rule-based instructor.");
-      }
-
-      if (!replyText) {
-        replyText = runLocalInstructor(text, {
+      const result = await streamTutorRequest({
+        question: text,
+        context: {
+          subjectId: "ddco",
+          experimentId: "ddco-exp-01",
           mode,
           currentStep,
           simulatorState: effectiveState,
-        });
-        source = "offline";
+        },
+        history: historySnapshot,
+        signal: controller.signal,
+        onDelta: (_chunk, accumulated) => {
+          setStatus("online");
+          setStatusNote("");
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, text: accumulated, source: "gemini" } : m
+            )
+          );
+        },
+      });
+
+      abortRef.current = null;
+      setLoading(false);
+
+      if (result.aborted) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  text: m.text || "*(Generation stopped)*",
+                }
+              : m
+          )
+        );
+        return "";
       }
 
-      const botMsg: ChatMessage = {
-        id: `a-${Date.now()}`,
-        role: "assistant",
-        text: replyText,
-        source,
-      };
-      setMessages((prev) => [...prev, botMsg]);
-      setLoading(false);
-      return replyText;
+      if (result.source === "gemini" && result.reply) {
+        setStatus("online");
+        setStatusNote("");
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, text: result.reply, source: "gemini" } : m
+          )
+        );
+        return result.reply;
+      }
+
+      setStatus(result.status);
+      setStatusNote(result.reason || "Offline guidance active.");
+      const fallbackReply = runLocalInstructor(text, {
+        mode,
+        currentStep,
+        simulatorState: effectiveState,
+      });
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, text: fallbackReply, source: "offline" }
+            : m
+        )
+      );
+      return fallbackReply;
     },
     [currentStep, mode, nextStep, onVerify, prevStep, setActiveTab, simulatorRef, simulatorState]
   );
@@ -185,14 +238,27 @@ export function AiTutorTab({
   return (
     <div className="tab-pane tutor-pane">
       {/* Mode / Status Banner */}
-      <div className={`tutor-status-bar ${isOfflineMode ? "is-offline" : "is-online"}`}>
+      <div className={`tutor-status-bar ${status === "online" ? "is-online" : "is-offline"}`}>
         <div className="tutor-status-left">
-          {isOfflineMode ? <WifiOff size={14} /> : <Sparkles size={14} />}
-          <span>
-            {isOfflineMode ? "Offline Guidance Mode" : "Gemini AI Connected"}
-          </span>
+          {status === "online" ? (
+            <Sparkles size={14} />
+          ) : status === "rate_limit" || status === "error" ? (
+            <AlertTriangle size={14} />
+          ) : (
+            <WifiOff size={14} />
+          )}
+          <span>{getStatusLabel(status)}</span>
         </div>
         <div className="tutor-voice-controls">
+          <button
+            type="button"
+            className="icon-btn-xs"
+            onClick={handleClear}
+            title="Clear conversation"
+            aria-label="Clear conversation"
+          >
+            <Trash2 size={13} />
+          </button>
           {voice.isSpeaking && (
             <button
               type="button"
@@ -214,8 +280,8 @@ export function AiTutorTab({
         </div>
       </div>
 
-      {isOfflineMode && offlineReason && (
-        <div className="tutor-offline-note">{offlineReason}</div>
+      {status !== "online" && statusNote && (
+        <div className="tutor-offline-note">{statusNote}</div>
       )}
 
       {/* Suggested Questions */}
@@ -240,33 +306,51 @@ export function AiTutorTab({
             key={m.id}
             className={`chat-bubble ${m.role === "user" ? "is-user" : "is-assistant"}`}
           >
-            <div className="chat-bubble-meta">
-              {m.role === "assistant" ? (
-                <>
-                  <Bot size={13} />
-                  <span>
-                    LabVerse Instructor{" "}
-                    {m.source === "offline" ? "(Offline)" : "(Gemini)"}
-                  </span>
-                </>
-              ) : (
-                <span>You</span>
+            <div className="chat-bubble-meta" style={{ justifyContent: "space-between" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                {m.role === "assistant" ? (
+                  <>
+                    <Bot size={13} />
+                    <span>
+                      LabVerse Tutor {m.source === "offline" ? "(Offline)" : "(Gemini)"}
+                    </span>
+                  </>
+                ) : (
+                  <span>You</span>
+                )}
+              </span>
+              {m.role === "assistant" && m.text && (
+                <button
+                  type="button"
+                  className="icon-btn-xs"
+                  style={{ width: 20, height: 20, border: "none", background: "transparent" }}
+                  onClick={() => void handleCopy(m.id, m.text)}
+                  title="Copy response"
+                  aria-label="Copy response"
+                >
+                  {copiedId === m.id ? <Check size={11} /> : <Copy size={11} />}
+                </button>
               )}
             </div>
-            <div className="chat-bubble-text">{m.text}</div>
+            <div className="chat-bubble-text">
+              {m.role === "assistant" ? (
+                m.text ? (
+                  <TutorMessageContent text={m.text} />
+                ) : (
+                  <span className="muted-text">Analyzing live circuit…</span>
+                )
+              ) : (
+                m.text
+              )}
+            </div>
           </div>
         ))}
-        {loading && (
-          <div className="chat-bubble is-assistant">
-            <div className="chat-bubble-text muted-text">Analyzing circuit state…</div>
-          </div>
-        )}
         <div ref={listEndRef} />
       </div>
 
       {voice.voiceError && <div className="voice-error-bar">{voice.voiceError}</div>}
 
-      {/* Input + Mic Bar */}
+      {/* Input + Mic + Stop/Send Bar */}
       <form className="tutor-input-bar" onSubmit={handleSubmit}>
         <button
           type="button"
@@ -285,18 +369,30 @@ export function AiTutorTab({
         <input
           type="text"
           className="tutor-text-input"
-          placeholder="Ask about wiring, LEDs, K-map, or ICs…"
+          placeholder="Ask in English, Hindi, Kannada or Hinglish…"
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button
-          type="submit"
-          className="btn-primary btn-send"
-          disabled={!input.trim() || loading}
-          aria-label="Send question"
-        >
-          <Send size={15} />
-        </button>
+        {loading ? (
+          <button
+            type="button"
+            className="btn-secondary btn-send"
+            onClick={stopGenerating}
+            title="Stop generating"
+            aria-label="Stop generating"
+          >
+            <Square size={14} />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            className="btn-primary btn-send"
+            disabled={!input.trim()}
+            aria-label="Send question"
+          >
+            <Send size={15} />
+          </button>
+        )}
       </form>
     </div>
   );

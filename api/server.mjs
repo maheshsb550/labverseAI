@@ -8,9 +8,9 @@ import {
   runTutorRequest,
   sendJson,
   setCorsHeaders,
+  streamTutorRequest,
 } from "./_shared.mjs";
 
-// Load .env manually if present (no external dotenv dependency required)
 function loadDotEnv() {
   const envPath = path.resolve(process.cwd(), ".env");
   if (!fs.existsSync(envPath)) return;
@@ -50,6 +50,10 @@ const server = http.createServer(async (req, res) => {
   if (reqPath === "/api/tutor" && req.method === "POST") {
     try {
       const body = await readRequestBody(req);
+      if (body && body.stream) {
+        await streamTutorRequest(body, res);
+        return;
+      }
       const { status, payload } = await runTutorRequest(body);
       sendJson(res, status, payload);
     } catch (err) {

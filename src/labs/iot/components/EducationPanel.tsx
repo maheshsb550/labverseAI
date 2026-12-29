@@ -1,22 +1,34 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
+  AlertTriangle,
   Award,
   BookOpen,
   Bot,
+  Check,
   CheckCircle2,
   Circle,
   ClipboardCheck,
   Code2,
+  Copy,
   Crosshair,
   Play,
   Send,
   ShieldCheck,
+  Sparkles,
+  Square,
   Table2,
   Trash2,
+  WifiOff,
   XCircle,
 } from "lucide-react";
+import {
+  getStatusLabel,
+  streamTutorRequest,
+  type TutorConnectionStatus,
+} from "../../../ai/tutorClient";
+import { TutorMessageContent } from "../../../ai/TutorMessageContent";
 import type {
   IoTCircuitEvaluation,
   IoTVerificationResult,
@@ -123,58 +135,111 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
 
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
-  const [messages, setMessages] = useState<ChatMsg[]>([
-    {
-      id: "iot-welcome",
-      role: "assistant",
-      text: "Hello! I am your IoT Lab Instructor for Experiment 01 (ESP32 Smart Automatic Street Light). Ask me to check your wiring, explain the LDR voltage divider, or clarify GPIO34/GPIO23 connections.",
-      source: "offline",
-    },
-  ]);
+  const [tutorStatus, setTutorStatus] = useState<TutorConnectionStatus>("offline");
+  const [tutorNote, setTutorNote] = useState(
+    "Offline guidance ready — set GEMINI_API_KEY on server for live Gemini AI."
+  );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const welcomeMsg: ChatMsg = {
+    id: "iot-welcome",
+    role: "assistant",
+    text: "Ask me anything about your **ESP32 Smart Street Light** — wiring `GPIO34`/`GPIO23`, LDR voltage divider math, resistors, or debugging live readings. English, Hindi, Kannada, or Hinglish all work!",
+    source: "offline",
+  };
+  const [messages, setMessages] = useState<ChatMsg[]>([welcomeMsg]);
+  const messagesRef = useRef<ChatMsg[]>(messages);
+  messagesRef.current = messages;
 
   const completedSet = new Set(completedStepIds);
+
+  const stopGenerating = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setChatLoading(false);
+  };
+
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1400);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   const handleAsk = async (question: string) => {
     const trimmed = question.trim();
     if (!trimmed || chatLoading) return;
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: trimmed }]);
+
+    const historySnapshot = messagesRef.current
+      .filter((m) => m.id !== "iot-welcome")
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    const assistantId = `a-${Date.now() + 1}`;
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, role: "user", text: trimmed },
+      { id: assistantId, role: "assistant", text: "", source: "gemini" },
+    ]);
     setChatLoading(true);
 
-    let replyText = "";
-    let source: "gemini" | "offline" = "offline";
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-    try {
-      const res = await fetch("/api/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question: `[IoT Lab — Experiment 01: Smart Automatic Street Light] ${trimmed}`,
-          context: {
-            subjectId: "iot",
-            experimentId: "smart-street-light",
-            mode,
-            usbPower,
-            simulationRunning,
-            codeConfig,
-            readings: evaluation.readings,
-            diagnostics: evaluation.diagnostics,
-            completedStepIds,
-          },
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { offlineFallback?: boolean; reply?: string };
-        if (!data.offlineFallback && data.reply) {
-          replyText = data.reply;
-          source = "gemini";
-        }
-      }
-    } catch {
-      // Fall back cleanly to offline IoT instructor
+    const result = await streamTutorRequest({
+      question: trimmed,
+      context: {
+        subjectId: "iot",
+        experimentId: "smart-street-light",
+        mode,
+        usbPower,
+        simulationRunning,
+        componentsCount,
+        wiresCount,
+        codeConfig,
+        readings: evaluation.readings,
+        diagnostics: evaluation.diagnostics,
+        completedStepIds,
+      },
+      history: historySnapshot,
+      signal: controller.signal,
+      onDelta: (_chunk, accumulated) => {
+        setTutorStatus("online");
+        setTutorNote("");
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, text: accumulated, source: "gemini" } : m
+          )
+        );
+      },
+    });
+
+    abortRef.current = null;
+    setChatLoading(false);
+
+    if (result.aborted) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId ? { ...m, text: m.text || "*(Generation stopped)*" } : m
+        )
+      );
+      return;
     }
 
-    if (!replyText) {
-      replyText = runIoTLocalInstructor(trimmed, {
+    if (result.source === "gemini" && result.reply) {
+      setTutorStatus("online");
+      setTutorNote("");
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId ? { ...m, text: result.reply, source: "gemini" } : m
+        )
+      );
+    } else {
+      setTutorStatus(result.status);
+      setTutorNote(result.reason || "Offline guidance active.");
+      const fallback = runIoTLocalInstructor(trimmed, {
         evaluation,
         codeConfig,
         usbPower,
@@ -182,14 +247,12 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
         componentsCount,
         wiresCount,
       });
-      source = "offline";
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId ? { ...m, text: fallback, source: "offline" } : m
+        )
+      );
     }
-
-    setMessages((prev) => [
-      ...prev,
-      { id: `a-${Date.now()}`, role: "assistant", text: replyText, source },
-    ]);
-    setChatLoading(false);
   };
 
   const handleSubmitViva = () => {
@@ -682,12 +745,52 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
         {/* ================= AI TUTOR TAB ================= */}
         {activeTab === "tutor" && (
           <div className="iot-tutor-wrap">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "6px 8px",
+                borderRadius: 6,
+                fontSize: 11,
+                background: tutorStatus === "online" ? "#ecfdf5" : "#f8fafc",
+                border: `1px solid ${tutorStatus === "online" ? "#86efac" : "#cbd5e1"}`,
+                color: tutorStatus === "online" ? "#166534" : "#334155",
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                {tutorStatus === "online" ? (
+                  <Sparkles size={12} />
+                ) : tutorStatus === "rate_limit" || tutorStatus === "error" ? (
+                  <AlertTriangle size={12} />
+                ) : (
+                  <WifiOff size={12} />
+                )}
+                <strong>{getStatusLabel(tutorStatus)}</strong>
+              </span>
+              <button
+                type="button"
+                className="iot-icon-mini"
+                onClick={() => {
+                  stopGenerating();
+                  setMessages([welcomeMsg]);
+                }}
+                title="Clear conversation"
+                aria-label="Clear conversation"
+              >
+                <Trash2 size={11} />
+              </button>
+            </div>
+            {tutorStatus !== "online" && tutorNote && (
+              <div style={{ fontSize: 10.5, color: "#64748b" }}>{tutorNote}</div>
+            )}
+
             <div className="iot-quick-chips">
               {[
                 "Check my circuit",
-                "Explain the voltage divider",
+                "Why do we use a resistor here?",
                 "Why is my LED not glowing?",
-                "Explain hysteresis",
+                "Explain analog vs digital signals",
               ].map((q) => (
                 <button
                   key={q}
@@ -704,15 +807,40 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
             <div className="iot-chat-log">
               {messages.map((m) => (
                 <div key={m.id} className={`iot-chat-msg is-${m.role}`}>
-                  <div className="iot-chat-meta">
-                    {m.role === "assistant"
-                      ? `IoT Instructor (${m.source === "gemini" ? "Gemini" : "Offline"})`
-                      : "You"}
+                  <div
+                    className="iot-chat-meta"
+                    style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+                  >
+                    <span>
+                      {m.role === "assistant"
+                        ? `IoT Instructor (${m.source === "gemini" ? "Gemini" : "Offline"})`
+                        : "You"}
+                    </span>
+                    {m.role === "assistant" && m.text && (
+                      <button
+                        type="button"
+                        style={{ border: "none", background: "transparent", cursor: "pointer", padding: 1 }}
+                        onClick={() => void handleCopy(m.id, m.text)}
+                        title="Copy response"
+                        aria-label="Copy response"
+                      >
+                        {copiedId === m.id ? <Check size={11} /> : <Copy size={11} />}
+                      </button>
+                    )}
                   </div>
-                  <div className="iot-chat-text">{m.text}</div>
+                  <div className="iot-chat-text">
+                    {m.role === "assistant" ? (
+                      m.text ? (
+                        <TutorMessageContent text={m.text} />
+                      ) : (
+                        <span className="iot-muted">Analyzing live IoT circuit…</span>
+                      )
+                    ) : (
+                      m.text
+                    )}
+                  </div>
                 </div>
               ))}
-              {chatLoading && <div className="iot-muted">Analyzing live IoT circuit…</div>}
             </div>
 
             <form
@@ -729,16 +857,28 @@ export const EducationPanel: React.FC<EducationPanelProps> = ({
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Ask about ESP32 pins, LDR, ADC, or LED…"
+                placeholder="Ask in English, Hindi, Kannada or Hinglish…"
               />
-              <button
-                type="submit"
-                className="iot-btn iot-btn-primary"
-                disabled={!chatInput.trim() || chatLoading}
-                aria-label="Send question"
-              >
-                <Send size={14} />
-              </button>
+              {chatLoading ? (
+                <button
+                  type="button"
+                  className="iot-btn iot-btn-secondary"
+                  onClick={stopGenerating}
+                  title="Stop generating"
+                  aria-label="Stop generating"
+                >
+                  <Square size={13} />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="iot-btn iot-btn-primary"
+                  disabled={!chatInput.trim()}
+                  aria-label="Send question"
+                >
+                  <Send size={14} />
+                </button>
+              )}
             </form>
           </div>
         )}
