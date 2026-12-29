@@ -1,0 +1,1179 @@
+/* ==================== DDCO TOPBAR HOME BUTTON ==================== */
+.ddco-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ddco-home-btn:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.brand-lockup-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.brand-lockup-btn:hover {
+  background: #f8fafc;
+}
+
+/* ==================== HERO HOME PAGE ==================== */
+.hero-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: #070b14;
+  color: #f8fafc;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Interactive Background Layers */
+.hero-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-bg-mesh {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.18), transparent 44%),
+    radial-gradient(circle at 82% 24%, rgba(99, 102, 241, 0.16), transparent 46%),
+    radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.12), transparent 48%);
+  filter: blur(28px);
+  transition: opacity 0.45s ease, background 0.55s ease;
+}
+
+.hero-bg-layer.theme-chemistry .hero-bg-mesh {
+  background:
+    radial-gradient(circle at 22% 25%, rgba(16, 185, 129, 0.25), transparent 48%),
+    radial-gradient(circle at 78% 72%, rgba(45, 212, 191, 0.18), transparent 50%),
+    radial-gradient(circle at 50% 15%, rgba(6, 182, 212, 0.12), transparent 45%);
+}
+
+.hero-bg-layer.theme-iot .hero-bg-mesh {
+  background:
+    radial-gradient(circle at 28% 22%, rgba(245, 158, 11, 0.24), transparent 48%),
+    radial-gradient(circle at 78% 68%, rgba(251, 146, 60, 0.18), transparent 50%),
+    radial-gradient(circle at 50% 18%, rgba(234, 88, 12, 0.12), transparent 45%);
+}
+
+.hero-bg-layer.theme-ddco .hero-bg-mesh {
+  background:
+    radial-gradient(circle at 24% 20%, rgba(56, 189, 248, 0.26), transparent 48%),
+    radial-gradient(circle at 76% 72%, rgba(99, 102, 241, 0.22), transparent 50%),
+    radial-gradient(circle at 52% 20%, rgba(37, 99, 235, 0.14), transparent 45%);
+}
+
+.hero-bg-layer.theme-physics .hero-bg-mesh {
+  background:
+    radial-gradient(circle at 26% 24%, rgba(168, 85, 247, 0.26), transparent 48%),
+    radial-gradient(circle at 78% 72%, rgba(96, 165, 250, 0.2), transparent 50%),
+    radial-gradient(circle at 52% 16%, rgba(192, 132, 252, 0.14), transparent 45%);
+}
+
+.hero-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+}
+
+.hero-bg-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* Hero Top Navigation */
+.hero-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(7, 11, 20, 0.68);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.hero-nav-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.hero-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+}
+
+.hero-brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.hero-brand-tag {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.hero-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-nav-pill {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.hero-nav-pill:hover {
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.hero-nav-pill.theme-pill-chemistry:hover {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: rgba(16, 185, 129, 0.16);
+}
+.hero-nav-pill.theme-pill-iot:hover {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.16);
+}
+.hero-nav-pill.theme-pill-ddco:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.16);
+}
+.hero-nav-pill.theme-pill-physics:hover {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(168, 85, 247, 0.16);
+}
+
+.hero-motion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.7);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hero-motion-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+/* Main Hero Container */
+.hero-main {
+  position: relative;
+  z-index: 10;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 46px 24px 64px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+}
+
+.hero-intro {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.hero-title-accent {
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: filter 0.3s ease;
+}
+
+.hero-title-accent.accent-chemistry {
+  background: linear-gradient(90deg, #10b981 0%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero-title-accent.accent-iot {
+  background: linear-gradient(90deg, #f59e0b 0%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero-title-accent.accent-ddco {
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero-title-accent.accent-physics {
+  background: linear-gradient(90deg, #a855f7 0%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  margin: 0;
+  max-width: 650px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.hero-metrics-strip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.hero-metric-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-metric-item strong {
+  color: #ffffff;
+}
+
+.hero-metric-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Subject Cards Grid */
+.hero-subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.subject-card {
+  --card-accent: #38bdf8;
+  --card-accent-soft: rgba(56, 189, 248, 0.14);
+  --card-border-hover: rgba(56, 189, 248, 0.65);
+  --spot-x: 50%;
+  --spot-y: 35%;
+
+  position: relative;
+  text-align: left;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 18px;
+  padding: 20px;
+  background: rgba(13, 19, 34, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.subject-card-chemistry {
+  --card-accent: #10b981;
+  --card-accent-soft: rgba(16, 185, 129, 0.16);
+  --card-border-hover: rgba(16, 185, 129, 0.72);
+}
+
+.subject-card-iot {
+  --card-accent: #f59e0b;
+  --card-accent-soft: rgba(245, 158, 11, 0.16);
+  --card-border-hover: rgba(245, 158, 11, 0.72);
+}
+
+.subject-card-ddco {
+  --card-accent: #38bdf8;
+  --card-accent-soft: rgba(56, 189, 248, 0.16);
+  --card-border-hover: rgba(56, 189, 248, 0.75);
+}
+
+.subject-card-physics {
+  --card-accent: #a855f7;
+  --card-accent-soft: rgba(168, 85, 247, 0.16);
+  --card-border-hover: rgba(168, 85, 247, 0.72);
+}
+
+.subject-card-spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--spot-x) var(--spot-y),
+    var(--card-accent-soft),
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.subject-card:hover .subject-card-spotlight,
+.subject-card:focus-visible .subject-card-spotlight {
+  opacity: 1;
+}
+
+.subject-card:hover,
+.subject-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--card-border-hover);
+  background: rgba(17, 25, 45, 0.88);
+  box-shadow: 0 18px 36px rgba(2, 6, 23, 0.55), 0 0 0 1px var(--card-accent-soft);
+  outline: none;
+}
+
+.subject-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.subject-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--card-accent-soft);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--card-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.subject-card:hover .subject-icon-wrap {
+  transform: scale(1.06);
+  box-shadow: 0 0 22px var(--card-accent-soft);
+}
+
+.subject-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.subject-code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.subject-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--card-accent);
+  background: var(--card-accent-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.subject-card-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.subject-kicker {
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.subject-name {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.subject-exp-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--card-accent);
+  margin-top: 2px;
+}
+
+.subject-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.subject-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.subject-tag {
+  font-size: 11px;
+  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.subject-card-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.subject-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--card-accent-soft);
+  color: var(--card-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.subject-card:hover .subject-arrow {
+  transform: translateX(4px);
+  background: var(--card-accent);
+  color: #070b14;
+}
+
+/* ==================== SUBJECT LAB SHELL (CHEM / IOT / PHYSICS) ==================== */
+.mini-lab-shell {
+  --lab-accent: #38bdf8;
+  --lab-accent-soft: rgba(56, 189, 248, 0.16);
+
+  min-height: 100vh;
+  background: #0b1120;
+  background-image:
+    radial-gradient(circle at 20% 0%, var(--lab-accent-soft), transparent 46%),
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-lab-shell.theme-chemistry {
+  --lab-accent: #10b981;
+  --lab-accent-soft: rgba(16, 185, 129, 0.15);
+}
+
+.mini-lab-shell.theme-iot {
+  --lab-accent: #f59e0b;
+  --lab-accent-soft: rgba(245, 158, 11, 0.15);
+}
+
+.mini-lab-shell.theme-physics {
+  --lab-accent: #a855f7;
+  --lab-accent-soft: rgba(168, 85, 247, 0.16);
+}
+
+.mini-lab-topbar {
+  height: 58px;
+  padding: 0 18px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mini-lab-top-left,
+.mini-lab-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.home-back-btn:hover {
+  border-color: var(--lab-accent);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.mini-lab-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.mini-lab-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mini-lab-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--lab-accent-soft);
+  color: var(--lab-accent);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-lab-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: #ffffff;
+}
+
+.mini-lab-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.mini-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #e2e8f0;
+}
+
+.mini-status-pill.is-success {
+  border-color: var(--lab-accent);
+  color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+}
+
+.mini-btn-primary,
+.mini-btn-secondary,
+.mini-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.mini-btn-primary {
+  background: var(--lab-accent);
+  color: #070b14;
+}
+.mini-btn-primary:hover {
+  opacity: 0.92;
+}
+
+.mini-btn-secondary {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+.mini-btn-secondary:hover {
+  border-color: var(--lab-accent);
+}
+
+.mini-btn-ghost {
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+}
+.mini-btn-ghost:hover {
+  color: #ffffff;
+  border-color: #94a3b8;
+}
+
+.mini-lab-grid {
+  flex: 1;
+  max-width: 1320px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+}
+
+.mini-lab-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mini-lab-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mini-panel-box {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-panel-box h3 {
+  margin: 0;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ffffff;
+}
+
+.mini-card-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.mini-slider-label strong {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--lab-accent);
+}
+
+.mini-range {
+  width: 100%;
+  accent-color: var(--lab-accent);
+  cursor: pointer;
+}
+
+.mini-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mini-helper-text {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.mini-empty-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.mini-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.72);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.mini-log-note {
+  color: #94a3b8;
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+}
+
+.mini-kpi {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mini-kpi span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.mini-kpi strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+/* Chemistry specific */
+.chem-bench-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+}
+
+.chem-apparatus-card,
+.chem-curve-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chem-svg {
+  width: 100%;
+  max-height: 310px;
+}
+
+.chem-curve-svg {
+  width: 100%;
+  flex: 1;
+}
+
+.chem-color-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.chem-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.chem-readout-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.chem-readout-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.chem-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* IoT specific */
+.iot-board-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.iot-node-card,
+.iot-serial-card {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.iot-node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.iot-chip-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.iot-live-dot {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #4ade80;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iot-live-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.iot-sensors-row,
+.iot-actuators-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.iot-sensor-tile {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.iot-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.iot-tile-val {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.iot-tile-pin {
+  font-size: 11px;
+  color: #fbbf24;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.iot-actuator-card {
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.55);
+  color: #cbd5e1;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.iot-actuator-card.is-active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.18);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.22);
+}
+
+.iot-actuator-card span {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.iot-actuator-card.is-active span {
+  color: #fcd34d;
+}
+
+.iot-console {
+  background: #050811;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.iot-console-line code {
+  background: transparent;
+  color: #fde68a;
+  padding: 0;
+}
+
+.iot-ts {
+  color: #64748b;
+}
+
+.iot-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Physics specific */
+.physics-stage-wrap {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.physics-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #070c18;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.physics-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mini-preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.mini-preset-btn {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.72);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mini-preset-btn.is-active {
+  border-color: var(--lab-accent);
+  background: var(--lab-accent-soft);
+  color: #ffffff;
+}
+
+.energy-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.energy-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.3);
+  overflow: hidden;
+}
+
+.energy-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  transition: width 0.08s linear;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1120px) {
+  .hero-subjects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mini-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-quick-links {
+    display: none;
+  }
+  .hero-subjects-grid {
+    grid-template-columns: 1fr;
+  }
+  .chem-bench-layout,
+  .iot-sensors-row,
+  .iot-actuators-row,
+  .physics-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+  .mini-lab-sub {
+    display: none;
+  }
+}
