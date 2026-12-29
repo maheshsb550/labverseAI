@@ -3,14 +3,20 @@ import type { SubjectId } from "../data/subjects";
 export function LabVerseLogo() {
   return (
     <svg
-      width="32"
-      height="32"
+      width="30"
+      height="30"
       viewBox="0 0 36 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="9" fill="#0F172A" />
+      <defs>
+        <linearGradient id="lv-logo-bg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0F172A" />
+          <stop offset="100%" stopColor="#1E3A8A" />
+        </linearGradient>
+      </defs>
+      <rect width="36" height="36" rx="10" fill="url(#lv-logo-bg)" />
       <path
         d="M14.5 8.5H21.5M16 8.5V13.5L11.2 22.8C10.5 24.1 11.4 25.7 12.9 25.7H23.1C24.6 25.7 25.5 24.1 24.8 22.8L20 13.5V8.5"
         stroke="#38BDF8"
@@ -24,7 +30,7 @@ export function LabVerseLogo() {
         strokeWidth="1.8"
         strokeLinecap="round"
       />
-      <circle cx="18" cy="17" r="1.5" fill="#2DD4BF" />
+      <circle cx="18" cy="17" r="1.5" fill="#7DD3FC" />
       <path
         d="M7 14H10M7 19H9.5M26 14H29M26.5 19H29"
         stroke="#60A5FA"
@@ -35,210 +41,187 @@ export function LabVerseLogo() {
   );
 }
 
-export function HeroLabIllustration() {
+export function DdcoIllustration() {
   return (
     <svg
-      viewBox="0 0 420 180"
-      className="lv-hero-svg"
+      viewBox="0 0 320 116"
+      className="lv-card-svg"
       role="img"
-      aria-label="Illustration combining a digital integrated circuit, an ESP32 microcontroller, and a chemistry flask"
+      aria-label="Digital IC trainer kit with logic ICs, gates, and toggle switches"
     >
       <defs>
-        <linearGradient id="lv-hero-bg" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="ddco-bg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#EFF6FF" />
-          <stop offset="55%" stopColor="#F0FDFA" />
-          <stop offset="100%" stopColor="#F5F3FF" />
+          <stop offset="100%" stopColor="#DBEAFE" />
+        </linearGradient>
+        <linearGradient id="ddco-chip" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1E293B" />
+          <stop offset="100%" stopColor="#0F172A" />
         </linearGradient>
       </defs>
 
-      {/* Soft backdrop plate */}
-      <rect x="8" y="10" width="404" height="160" rx="16" fill="url(#lv-hero-bg)" stroke="#E2E8F0" />
+      <rect width="320" height="116" rx="10" fill="url(#ddco-bg)" />
 
-      {/* Subtle circuit trace connecting the three labs */}
-      <path
-        d="M 110 92 H 158 M 252 92 H 302"
-        stroke="#CBD5E1"
-        strokeWidth="2"
-        strokeDasharray="4 4"
+      {/* Subtle PCB Grid Dots */}
+      <g fill="#93C5FD" opacity="0.45">
+        <circle cx="24" cy="20" r="1.3" />
+        <circle cx="44" cy="20" r="1.3" />
+        <circle cx="276" cy="20" r="1.3" />
+        <circle cx="296" cy="20" r="1.3" />
+        <circle cx="24" cy="98" r="1.3" />
+        <circle cx="296" cy="98" r="1.3" />
+      </g>
+
+      {/* Digital IC Trainer Board Chassis */}
+      <rect
+        x="18"
+        y="12"
+        width="284"
+        height="92"
+        rx="10"
+        fill="#FFFFFF"
+        stroke="#BFDBFE"
+        strokeWidth="1.5"
       />
-      <circle cx="134" cy="92" r="3" fill="#2563EB" />
-      <circle cx="277" cy="92" r="3" fill="#0D9488" />
 
-      {/* 1. Digital Integrated Circuit (Left) */}
-      <g className="lv-float-slow">
-        {/* Pins top & bottom */}
+      {/* Top Power Rail Bar */}
+      <rect x="28" y="20" width="264" height="17" rx="5" fill="#0F172A" />
+      <circle cx="40" cy="28.5" r="3.2" fill="#38BDF8" />
+      <circle cx="50" cy="28.5" r="3.2" fill="#22C55E" />
+      <text
+        x="61"
+        y="31.5"
+        fontSize="7.8"
+        fontWeight="600"
+        fontFamily="JetBrains Mono, monospace"
+        fill="#E2E8F0"
+      >
+        +5V DIGITAL IC TRAINER
+      </text>
+      <text
+        x="282"
+        y="31.5"
+        textAnchor="end"
+        fontSize="7.5"
+        fontFamily="JetBrains Mono, monospace"
+        fill="#60A5FA"
+      >
+        Y = AB&apos; + CD&apos;
+      </text>
+
+      {/* IC 7404 */}
+      <g>
         <g fill="#94A3B8">
-          <rect x="44" y="54" width="6" height="10" rx="1.5" />
-          <rect x="58" y="54" width="6" height="10" rx="1.5" />
-          <rect x="72" y="54" width="6" height="10" rx="1.5" />
-          <rect x="86" y="54" width="6" height="10" rx="1.5" />
-          <rect x="44" y="116" width="6" height="10" rx="1.5" />
-          <rect x="58" y="116" width="6" height="10" rx="1.5" />
-          <rect x="72" y="116" width="6" height="10" rx="1.5" />
-          <rect x="86" y="116" width="6" height="10" rx="1.5" />
+          <rect x="44" y="42" width="4" height="5" rx="1" />
+          <rect x="55" y="42" width="4" height="5" rx="1" />
+          <rect x="66" y="42" width="4" height="5" rx="1" />
+          <rect x="77" y="42" width="4" height="5" rx="1" />
+          <rect x="44" y="70" width="4" height="5" rx="1" />
+          <rect x="55" y="70" width="4" height="5" rx="1" />
+          <rect x="66" y="70" width="4" height="5" rx="1" />
+          <rect x="77" y="70" width="4" height="5" rx="1" />
         </g>
-        <rect x="34" y="62" width="68" height="56" rx="7" fill="#1E293B" stroke="#0F172A" strokeWidth="1.5" />
-        <path d="M34 83 A6 6 0 0 1 34 97" fill="#EFF6FF" />
+        <rect x="37" y="46" width="51" height="25" rx="4" fill="url(#ddco-chip)" />
         <text
-          x="68"
-          y="88"
+          x="62.5"
+          y="61.5"
           textAnchor="middle"
-          fontSize="10"
-          fontWeight="700"
+          fontSize="8.5"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#93C5FD"
+        >
+          74LS04
+        </text>
+      </g>
+
+      {/* IC 7408 */}
+      <g>
+        <g fill="#94A3B8">
+          <rect x="122" y="42" width="4" height="5" rx="1" />
+          <rect x="133" y="42" width="4" height="5" rx="1" />
+          <rect x="144" y="42" width="4" height="5" rx="1" />
+          <rect x="155" y="42" width="4" height="5" rx="1" />
+          <rect x="122" y="70" width="4" height="5" rx="1" />
+          <rect x="133" y="70" width="4" height="5" rx="1" />
+          <rect x="144" y="70" width="4" height="5" rx="1" />
+          <rect x="155" y="70" width="4" height="5" rx="1" />
+        </g>
+        <rect x="115" y="46" width="51" height="25" rx="4" fill="url(#ddco-chip)" />
+        <text
+          x="140.5"
+          y="61.5"
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="600"
           fontFamily="JetBrains Mono, monospace"
           fill="#60A5FA"
         >
           74LS08
         </text>
-        <text
-          x="68"
-          y="102"
-          textAnchor="middle"
-          fontSize="7.5"
-          fontFamily="JetBrains Mono, monospace"
-          fill="#94A3B8"
-        >
-          LOGIC IC
-        </text>
       </g>
 
-      {/* 2. ESP32 Microcontroller (Center) */}
-      <g className="lv-float-med">
-        <rect x="162" y="42" width="88" height="98" rx="8" fill="#0F766E" stroke="#115E59" strokeWidth="1.5" />
-        {/* PCB Antenna */}
-        <rect x="180" y="34" width="52" height="14" rx="3" fill="#0F172A" />
-        <path d="M188 43 V38 H196 V43 H204 V38 H212 V43 H220 V38" stroke="#34D399" strokeWidth="1.3" fill="none" />
-        {/* RF Shield */}
-        <rect x="178" y="54" width="56" height="44" rx="4" fill="#E2E8F0" stroke="#94A3B8" />
-        <text
-          x="206"
-          y="78"
-          textAnchor="middle"
-          fontSize="10"
-          fontWeight="700"
-          fontFamily="JetBrains Mono, monospace"
-          fill="#0F172A"
-        >
-          ESP32
-        </text>
-        <text
-          x="206"
-          y="90"
-          textAnchor="middle"
-          fontSize="7"
-          fontFamily="JetBrains Mono, monospace"
-          fill="#475569"
-        >
-          Wi-Fi / ADC
-        </text>
-        {/* USB Port */}
-        <rect x="195" y="128" width="22" height="14" rx="2" fill="#CBD5E1" stroke="#64748B" />
-        {/* GPIO Header Dots */}
-        <g fill="#FDE68A">
-          <circle cx="169" cy="60" r="2" />
-          <circle cx="169" cy="70" r="2" />
-          <circle cx="169" cy="80" r="2" />
-          <circle cx="169" cy="90" r="2" />
-          <circle cx="169" cy="100" r="2" />
-          <circle cx="243" cy="60" r="2" />
-          <circle cx="243" cy="70" r="2" />
-          <circle cx="243" cy="80" r="2" />
-          <circle cx="243" cy="90" r="2" />
-          <circle cx="243" cy="100" r="2" />
-        </g>
-      </g>
-
-      {/* 3. Chemistry Conical Flask (Right) */}
-      <g className="lv-float-slow">
-        <path
-          d="M336 44 H360 M341 44 V72 L316 122 C313 128 317 135 324 135 H372 C379 135 383 128 380 122 L355 72 V44"
-          fill="#FFFFFF"
-          stroke="#6D28D9"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        {/* Liquid */}
-        <path
-          d="M325 106 L318 121 C316 126 319 132 325 132 H371 C377 132 380 126 378 121 L371 106 Z"
-          fill="#DDD6FE"
-        />
-        <ellipse cx="348" cy="106" rx="23" ry="3.5" fill="#C4B5FD" />
-        <circle cx="338" cy="118" r="2.5" fill="#8B5CF6" opacity="0.7" />
-        <circle cx="356" cy="123" r="3" fill="#F59E0B" opacity="0.75" />
-        <circle cx="348" cy="113" r="2" fill="#FFFFFF" opacity="0.85" />
-      </g>
-    </svg>
-  );
-}
-
-export function DdcoIllustration() {
-  return (
-    <svg
-      viewBox="0 0 320 148"
-      className="lv-card-svg"
-      role="img"
-      aria-label="Digital IC trainer kit with logic gates, ICs, and connecting wires"
-    >
-      <rect width="320" height="148" rx="10" fill="#EFF6FF" />
-      {/* Trainer kit chassis */}
-      <rect x="18" y="16" width="284" height="116" rx="8" fill="#FFFFFF" stroke="#BFDBFE" strokeWidth="1.5" />
-      {/* Power header */}
-      <rect x="28" y="24" width="264" height="20" rx="4" fill="#0F172A" />
-      <circle cx="42" cy="34" r="4" fill="#22C55E" />
-      <text x="52" y="37" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fill="#E2E8F0">
-        +5V DIGITAL TRAINER
-      </text>
-      {/* IC 7404 & 7408 */}
-      <rect x="38" y="56" width="54" height="30" rx="4" fill="#1E293B" />
-      <text x="65" y="74" textAnchor="middle" fontSize="9" fontFamily="JetBrains Mono, monospace" fill="#93C5FD">
-        IC 7404
-      </text>
-      <rect x="122" y="56" width="54" height="30" rx="4" fill="#1E293B" />
-      <text x="149" y="74" textAnchor="middle" fontSize="9" fontFamily="JetBrains Mono, monospace" fill="#93C5FD">
-        IC 7408
-      </text>
-      {/* Logic Gate Symbol */}
+      {/* Logic Gate */}
       <path
-        d="M214 54 H234 A16 16 0 0 1 234 86 H214 Z"
+        d="M206 46 H224 A12.5 12.5 0 0 1 224 71 H206 Z"
         fill="#DBEAFE"
         stroke="#2563EB"
         strokeWidth="1.8"
       />
-      <text x="228" y="73" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1E40AF">
+      <text
+        x="219"
+        y="61.5"
+        textAnchor="middle"
+        fontSize="7.5"
+        fontWeight="700"
+        fill="#1D4ED8"
+      >
         AND
       </text>
-      {/* Connecting wires */}
-      <path
-        d="M92 66 C106 66, 108 66, 122 66"
-        stroke="#2563EB"
-        strokeWidth="2"
-        fill="none"
-      />
-      <path
-        d="M176 70 C194 70, 196 64, 214 64"
-        stroke="#0D9488"
-        strokeWidth="2"
-        fill="none"
-      />
-      <path
-        d="M250 70 H272"
-        stroke="#16A34A"
-        strokeWidth="2"
-        fill="none"
-      />
-      <circle cx="277" cy="70" r="5" fill="#22C55E" />
-      {/* Bottom switches */}
-      <g fill="#E2E8F0" stroke="#94A3B8">
-        <rect x="38" y="100" width="22" height="20" rx="3" />
-        <rect x="68" y="100" width="22" height="20" rx="3" />
-        <rect x="98" y="100" width="22" height="20" rx="3" />
-        <rect x="128" y="100" width="22" height="20" rx="3" />
+
+      {/* Connecting Traces */}
+      <path d="M88 58 H115" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" />
+      <path d="M166 58 H206" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" />
+      <path d="M237 58 H266" stroke="#0EA5E9" strokeWidth="2" strokeLinecap="round" />
+
+      {/* Output LED */}
+      <circle cx="274" cy="58" r="8" fill="#38BDF8" opacity="0.22" />
+      <circle cx="274" cy="58" r="4.5" fill="#2563EB" />
+      <circle cx="272.5" cy="56.5" r="1.4" fill="#E0F2FE" />
+
+      {/* Bottom Logic Switches */}
+      <g>
+        {[38, 66, 94, 122].map((x, idx) => (
+          <g key={x}>
+            <rect
+              x={x}
+              y="81"
+              width="20"
+              height="15"
+              rx="3.5"
+              fill="#F1F5F9"
+              stroke="#CBD5E1"
+            />
+            <rect
+              x={x + 3.5}
+              y={idx % 2 === 0 ? 83.5 : 88.5}
+              width="13"
+              height="5"
+              rx="1.5"
+              fill={idx % 2 === 0 ? "#2563EB" : "#94A3B8"}
+            />
+          </g>
+        ))}
+        <text
+          x="156"
+          y="91.5"
+          fontSize="8"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#64748B"
+        >
+          INPUTS A B C D
+        </text>
       </g>
-      <rect x="42" y="104" width="14" height="8" rx="1.5" fill="#2563EB" />
-      <rect x="102" y="104" width="14" height="8" rx="1.5" fill="#2563EB" />
-      <text x="166" y="113" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fill="#475569">
-        Y = AB&apos; + CD&apos;
-      </text>
     </svg>
   );
 }
@@ -246,42 +229,137 @@ export function DdcoIllustration() {
 export function IotIllustration() {
   return (
     <svg
-      viewBox="0 0 320 148"
+      viewBox="0 0 320 116"
       className="lv-card-svg"
       role="img"
-      aria-label="ESP32 development board, LDR sensor, breadboard, and illuminated street lamp"
+      aria-label="ESP32 microcontroller board with Wi-Fi antenna, LDR sensor, and smart lamp"
     >
-      <rect width="320" height="148" rx="10" fill="#F0FDFA" />
-      {/* Breadboard */}
-      <rect x="18" y="88" width="196" height="44" rx="6" fill="#FFFFFF" stroke="#99F6E4" strokeWidth="1.5" />
-      <line x1="28" y1="98" x2="204" y2="98" stroke="#FCA5A5" strokeWidth="1.5" />
-      <line x1="28" y1="122" x2="204" y2="122" stroke="#93C5FD" strokeWidth="1.5" />
+      <defs>
+        <linearGradient id="iot-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F0FDFA" />
+          <stop offset="100%" stopColor="#CCFBF1" />
+        </linearGradient>
+        <linearGradient id="esp-pcb" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#0F766E" />
+          <stop offset="100%" stopColor="#115E59" />
+        </linearGradient>
+      </defs>
+
+      <rect width="320" height="116" rx="10" fill="url(#iot-bg)" />
+
+      {/* Mini Breadboard */}
+      <rect
+        x="22"
+        y="78"
+        width="192"
+        height="26"
+        rx="6"
+        fill="#FFFFFF"
+        stroke="#99F6E4"
+        strokeWidth="1.4"
+      />
+      <line x1="32" y1="86" x2="204" y2="86" stroke="#FCA5A5" strokeWidth="1.4" strokeLinecap="round" />
+      <line x1="32" y1="96" x2="204" y2="96" stroke="#5EEAD4" strokeWidth="1.4" strokeLinecap="round" />
 
       {/* ESP32 Board */}
-      <rect x="28" y="24" width="76" height="58" rx="6" fill="#0F766E" stroke="#115E59" strokeWidth="1.5" />
-      <rect x="40" y="34" width="52" height="30" rx="3" fill="#E2E8F0" />
-      <text x="66" y="52" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, monospace" fill="#0F172A">
-        ESP32
-      </text>
+      <g>
+        <rect x="26" y="16" width="84" height="54" rx="7" fill="url(#esp-pcb)" stroke="#0D9488" strokeWidth="1.4" />
+        {/* PCB Antenna Strip */}
+        <rect x="28" y="22" width="14" height="42" rx="3" fill="#0F172A" />
+        <path
+          d="M32 28 H38 V34 H32 V40 H38 V46 H32 V52 H38"
+          stroke="#2DD4BF"
+          strokeWidth="1.3"
+          fill="none"
+          strokeLinecap="round"
+        />
+        {/* Metallic RF Shield */}
+        <rect x="48" y="24" width="52" height="38" rx="4" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
+        <text
+          x="74"
+          y="42"
+          textAnchor="middle"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#0F172A"
+        >
+          ESP32
+        </text>
+        <text
+          x="74"
+          y="53"
+          textAnchor="middle"
+          fontSize="6.5"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#475569"
+        >
+          Wi-Fi · ADC
+        </text>
+        {/* Gold GPIO Pins */}
+        <g fill="#FDE68A">
+          <circle cx="42" cy="19" r="1.6" />
+          <circle cx="52" cy="19" r="1.6" />
+          <circle cx="62" cy="19" r="1.6" />
+          <circle cx="72" cy="19" r="1.6" />
+          <circle cx="82" cy="19" r="1.6" />
+          <circle cx="92" cy="19" r="1.6" />
+          <circle cx="42" cy="67" r="1.6" />
+          <circle cx="52" cy="67" r="1.6" />
+          <circle cx="62" cy="67" r="1.6" />
+          <circle cx="72" cy="67" r="1.6" />
+          <circle cx="82" cy="67" r="1.6" />
+          <circle cx="92" cy="67" r="1.6" />
+        </g>
+      </g>
 
-      {/* LDR Sensor */}
-      <circle cx="152" cy="56" r="14" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" />
-      <path d="M143 52 Q152 47 161 52 Q143 57 161 61" stroke="#B45309" strokeWidth="1.5" fill="none" />
-      <text x="152" y="80" textAnchor="middle" fontSize="8" fontFamily="JetBrains Mono, monospace" fill="#0F766E">
-        LDR
-      </text>
+      {/* Signal Waves */}
+      <g fill="none" stroke="#14B8A6" strokeWidth="1.4" strokeLinecap="round" opacity="0.7">
+        <path d="M122 33 Q129 43 122 53" />
+        <path d="M128 28 Q138 43 128 58" />
+      </g>
 
-      {/* Wires */}
-      <path d="M104 56 H138" stroke="#0D9488" strokeWidth="2" />
-      <path d="M152 70 V108 H248" stroke="#F59E0B" strokeWidth="2" fill="none" />
+      {/* LDR Sensor Module */}
+      <g>
+        <circle cx="164" cy="43" r="14" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.8" />
+        <path
+          d="M155 39 Q164 34 173 39 Q155 44 173 48"
+          stroke="#B45309"
+          strokeWidth="1.5"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <text
+          x="164"
+          y="67"
+          textAnchor="middle"
+          fontSize="7.5"
+          fontWeight="600"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#0F766E"
+        >
+          LDR SENSOR
+        </text>
+      </g>
 
-      {/* Miniature Street Lamp */}
-      <path d="M254 130 V42 Q254 28 240 28 H226" stroke="#334155" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <rect x="242" y="124" width="24" height="8" rx="2" fill="#475569" />
-      {/* Lamp Glow */}
-      <circle cx="226" cy="40" r="16" fill="#FDE68A" opacity="0.55" />
-      <ellipse cx="226" cy="34" rx="10" ry="5" fill="#F59E0B" />
-      <circle cx="226" cy="38" r="5" fill="#FEF08A" />
+      {/* Jumper Wires */}
+      <path d="M110 43 H150" stroke="#0D9488" strokeWidth="2" strokeLinecap="round" />
+      <path d="M164 57 V91 H256" stroke="#F59E0B" strokeWidth="2" fill="none" strokeLinejoin="round" />
+
+      {/* Smart Street Lamp */}
+      <g>
+        <path
+          d="M266 102 V30 Q266 20 255 20 H238"
+          stroke="#334155"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <rect x="255" y="96" width="22" height="7" rx="2.5" fill="#475569" />
+        <circle cx="238" cy="34" r="16" fill="#FDE68A" opacity="0.5" />
+        <ellipse cx="238" cy="25" rx="10" ry="4.5" fill="#F59E0B" />
+        <circle cx="238" cy="29" r="4.5" fill="#FEF08A" />
+      </g>
     </svg>
   );
 }
@@ -289,52 +367,102 @@ export function IotIllustration() {
 export function ChemistryIllustration() {
   return (
     <svg
-      viewBox="0 0 320 148"
+      viewBox="0 0 320 116"
       className="lv-card-svg"
       role="img"
-      aria-label="Glass burette, conical flask, liquid drops, and reagent bottles"
+      aria-label="Chemistry titration glassware with burette, conical flask, and reagent bottles"
     >
-      <rect width="320" height="148" rx="10" fill="#F5F3FF" />
-      {/* Retort Stand Base & Rod */}
-      <rect x="34" y="126" width="120" height="8" rx="3" fill="#475569" />
-      <rect x="52" y="16" width="5" height="112" rx="2" fill="#64748B" />
-      <rect x="55" y="34" width="48" height="4" rx="1.5" fill="#64748B" />
+      <defs>
+        <linearGradient id="chem-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F5F3FF" />
+          <stop offset="100%" stopColor="#EDE9FE" />
+        </linearGradient>
+        <linearGradient id="chem-liquid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#C4B5FD" />
+          <stop offset="100%" stopColor="#A78BFA" />
+        </linearGradient>
+      </defs>
+
+      <rect width="320" height="116" rx="10" fill="url(#chem-bg)" />
+
+      {/* Retort Stand */}
+      <rect x="34" y="98" width="122" height="7" rx="3" fill="#475569" />
+      <rect x="52" y="12" width="4.5" height="88" rx="2" fill="#64748B" />
+      <rect x="54" y="27" width="46" height="3.5" rx="1.5" fill="#64748B" />
 
       {/* Glass Burette */}
-      <rect x="98" y="14" width="10" height="62" rx="2" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.5" />
-      <rect x="100" y="30" width="6" height="44" fill="#DDD6FE" />
+      <rect x="97" y="10" width="10" height="46" rx="2.5" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.5" />
+      <rect x="99" y="22" width="6" height="32" fill="#DDD6FE" />
+      {/* Graduations */}
+      <g stroke="#7C3AED" strokeWidth="0.9" opacity="0.6">
+        <line x1="99" y1="18" x2="103" y2="18" />
+        <line x1="99" y1="26" x2="103" y2="26" />
+        <line x1="99" y1="34" x2="103" y2="34" />
+        <line x1="99" y1="42" x2="103" y2="42" />
+      </g>
       {/* Stopcock */}
-      <rect x="94" y="72" width="18" height="5" rx="2" fill="#6D28D9" />
+      <rect x="93" y="53" width="18" height="4.5" rx="2" fill="#6D28D9" />
       {/* Falling Drop */}
-      <path d="M103 82 C100 86 100 90 103 90 C106 90 106 86 103 82 Z" fill="#8B5CF6" />
+      <path d="M102 61 C99.5 64.5 99.5 67.5 102 67.5 C104.5 67.5 104.5 64.5 102 61 Z" fill="#8B5CF6" />
 
       {/* Conical Flask */}
       <path
-        d="M95 92 V102 L80 124 C78 127 80 131 84 131 H122 C126 131 128 127 126 124 L111 102 V92"
+        d="M95 70 V78 L81 96 C79.5 98.5 81 101 84.5 101 H119.5 C123 101 124.5 98.5 123 96 L109 78 V70"
         fill="#FFFFFF"
-        stroke="#6D28D9"
+        stroke="#7C3AED"
         strokeWidth="1.8"
+        strokeLinejoin="round"
       />
       <path
-        d="M86 115 L81 123 C80 126 82 129 85 129 H121 C124 129 126 126 125 123 L120 115 Z"
-        fill="#F5D0FE"
+        d="M87 88 L82.5 95 C81.5 97 83 99 85.5 99 H118.5 C121 99 122.5 97 121.5 95 L117 88 Z"
+        fill="url(#chem-liquid)"
+        opacity="0.75"
       />
+      <circle cx="96" cy="93" r="1.8" fill="#FFFFFF" opacity="0.8" />
+      <circle cx="107" cy="95" r="1.4" fill="#FFFFFF" opacity="0.8" />
 
-      {/* Reagent Bottle 1 (NaOH) */}
-      <rect x="192" y="72" width="42" height="58" rx="6" fill="#FFFFFF" stroke="#D97706" strokeWidth="1.6" />
-      <rect x="204" y="62" width="18" height="10" rx="2" fill="#F59E0B" />
-      <rect x="198" y="88" width="30" height="22" rx="3" fill="#FEF3C7" />
-      <text x="213" y="102" textAnchor="middle" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, monospace" fill="#92400E">
-        NaOH
-      </text>
+      {/* Beaker */}
+      <g>
+        <path
+          d="M178 46 V96 C178 99 180 101 183 101 H215 C218 101 220 99 220 96 V46"
+          fill="#FFFFFF"
+          stroke="#8B5CF6"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path d="M175 46 H222" stroke="#8B5CF6" strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="180" y="72" width="38" height="27" rx="3" fill="#DDD6FE" />
+        <ellipse cx="199" cy="72" rx="19" ry="3" fill="#C4B5FD" />
+        <text
+          x="199"
+          y="89"
+          textAnchor="middle"
+          fontSize="7.5"
+          fontWeight="700"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#5B21B6"
+        >
+          HCl
+        </text>
+      </g>
 
-      {/* Reagent Bottle 2 (HCl) */}
-      <rect x="248" y="80" width="38" height="50" rx="6" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.6" />
-      <rect x="259" y="71" width="16" height="9" rx="2" fill="#7C3AED" />
-      <rect x="253" y="95" width="28" height="18" rx="3" fill="#EDE9FE" />
-      <text x="267" y="107" textAnchor="middle" fontSize="8" fontWeight="700" fontFamily="JetBrains Mono, monospace" fill="#5B21B6">
-        HCl
-      </text>
+      {/* Reagent Bottle (NaOH) */}
+      <g>
+        <rect x="238" y="52" width="44" height="49" rx="7" fill="#FFFFFF" stroke="#7C3AED" strokeWidth="1.6" />
+        <rect x="251" y="42" width="18" height="10" rx="2.5" fill="#8B5CF6" />
+        <rect x="244" y="66" width="32" height="20" rx="4" fill="#F3E8FF" />
+        <text
+          x="260"
+          y="79"
+          textAnchor="middle"
+          fontSize="8"
+          fontWeight="700"
+          fontFamily="JetBrains Mono, monospace"
+          fill="#6D28D9"
+        >
+          NaOH
+        </text>
+      </g>
     </svg>
   );
 }

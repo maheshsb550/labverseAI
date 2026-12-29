@@ -1,4 +1,4 @@
-import { HelpCircle, Settings, BarChart3, Home, FlaskConical } from "lucide-react";
+import { HelpCircle, Settings, BarChart3 } from "lucide-react";
 import { LabVerseLogo } from "./Illustrations";
 
 export type NavSection = "home" | "labs";
@@ -32,7 +32,6 @@ export function HomeHeader({
           <LabVerseLogo />
           <div className="lv-brand-text">
             <span className="lv-brand-name">LabVerse AI</span>
-            <span className="lv-brand-sub">Virtual Laboratories</span>
           </div>
         </button>
 
@@ -42,31 +41,29 @@ export function HomeHeader({
             className={`lv-nav-link ${activeNav === "home" ? "is-active" : ""}`}
             onClick={onNavigateHome}
           >
-            <Home size={15} />
-            <span>Home</span>
+            Home
           </button>
           <button
             type="button"
             className={`lv-nav-link ${activeNav === "labs" ? "is-active" : ""}`}
             onClick={onNavigateLabs}
           >
-            <FlaskConical size={15} />
-            <span>Laboratories</span>
+            Laboratories
           </button>
           <button
             type="button"
             className="lv-nav-link"
             onClick={onOpenProgress}
           >
-            <BarChart3 size={15} />
-            <span>My Progress</span>
+            <BarChart3 size={14} />
+            <span>Progress</span>
           </button>
           <button
             type="button"
             className="lv-nav-link"
             onClick={onOpenSettings}
           >
-            <Settings size={15} />
+            <Settings size={14} />
             <span>Settings</span>
           </button>
         </nav>
@@ -79,7 +76,7 @@ export function HomeHeader({
             title="Help"
             aria-label="Help"
           >
-            <HelpCircle size={17} />
+            <HelpCircle size={16} />
           </button>
         </div>
       </div>
