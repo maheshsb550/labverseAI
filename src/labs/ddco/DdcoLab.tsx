@@ -36,12 +36,16 @@ export interface DdcoLabProps {
   onBack?: () => void;
   mode?: "guided" | "practice";
   onLabStateChange?: (state: Record<string, unknown>) => void;
+  labBuddyEnabled?: boolean;
+  onToggleLabBuddy?: () => void;
 }
 
 export function DdcoLab({
   onBack,
   mode: externalMode,
   onLabStateChange,
+  labBuddyEnabled = true,
+  onToggleLabBuddy,
 }: DdcoLabProps) {
   const simulatorRef = useRef<SimulatorHandle | null>(null);
   const [simulatorState, setSimulatorState] = useState<SimulatorState | null>(null);
@@ -237,6 +241,23 @@ export function DdcoLab({
                 : `Verified: ${verifiedRows.length === 16 ? `${matchedCount}/16` : "0/16"}`}
             </span>
           </div>
+
+          {onToggleLabBuddy && (
+            <button
+              type="button"
+              className={`labbuddy-nav-toggle ${labBuddyEnabled ? "is-on" : "is-off"}`}
+              onClick={onToggleLabBuddy}
+              aria-pressed={labBuddyEnabled}
+              title={
+                labBuddyEnabled
+                  ? "Turn LabBuddy guidance OFF"
+                  : "Turn LabBuddy guidance ON"
+              }
+            >
+              <Bot size={14} />
+              <span>LabBuddy: {labBuddyEnabled ? "ON" : "OFF"}</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -78,6 +78,32 @@
   background: #e2e8f0;
 }
 
+.chemistry-lab .chem-labbuddy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--chem-border-strong);
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chemistry-lab .chem-labbuddy-toggle.is-on {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.chemistry-lab .chem-labbuddy-toggle.is-off {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
 .chemistry-lab .chem-brand {
   display: flex;
   align-items: center;

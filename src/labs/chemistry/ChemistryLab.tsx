@@ -35,6 +35,8 @@ export const ChemistryLab: React.FC<LabProps> = ({
   onBack,
   mode: externalMode,
   onLabStateChange,
+  labBuddyEnabled = true,
+  onToggleLabBuddy,
 }) => {
   const [activeTab, setActiveTab] = useState<SidebarTab>("guide");
   const [panelCollapsed, setPanelCollapsed] = useState(false);
@@ -172,6 +174,23 @@ export const ChemistryLab: React.FC<LabProps> = ({
               Practice
             </button>
           </div>
+
+          {onToggleLabBuddy && (
+            <button
+              type="button"
+              className={`chem-labbuddy-toggle ${labBuddyEnabled ? "is-on" : "is-off"}`}
+              onClick={onToggleLabBuddy}
+              aria-pressed={labBuddyEnabled}
+              title={
+                labBuddyEnabled
+                  ? "Turn LabBuddy guidance OFF"
+                  : "Turn LabBuddy guidance ON"
+              }
+            >
+              <Bot size={14} />
+              <span>LabBuddy: {labBuddyEnabled ? "ON" : "OFF"}</span>
+            </button>
+          )}
 
           <div className="chem-progress-pill">
             Steps: {completedSteps.length}/{guidanceSteps.length}

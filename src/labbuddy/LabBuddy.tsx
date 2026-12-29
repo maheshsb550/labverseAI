@@ -124,6 +124,12 @@ export const LabBuddy: React.FC<LabBuddyProps> = ({
     speechRef.current = new LabBuddySpeechController(setTtsSpeaking);
   }
   useEffect(() => {
+    if (!enabled) {
+      speechRef.current?.stop();
+    }
+  }, [enabled]);
+
+  useEffect(() => {
     return () => {
       speechRef.current?.stop();
     };

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Bot,
   CheckCircle2,
   Cpu,
   FlipHorizontal2,
@@ -67,6 +68,8 @@ export const IoTLab: React.FC<LabProps> = ({
   onBack,
   mode: initialMode = "guided",
   onLabStateChange,
+  labBuddyEnabled = true,
+  onToggleLabBuddy,
 }) => {
   const useStore = useMemo(() => createIoTLabStore(), []);
 
@@ -528,6 +531,23 @@ export const IoTLab: React.FC<LabProps> = ({
               Practice
             </button>
           </div>
+
+          {onToggleLabBuddy && (
+            <button
+              type="button"
+              className={`iot-btn iot-labbuddy-toggle ${labBuddyEnabled ? "is-on" : "is-off"}`}
+              onClick={onToggleLabBuddy}
+              aria-pressed={labBuddyEnabled}
+              title={
+                labBuddyEnabled
+                  ? "Turn LabBuddy guidance OFF"
+                  : "Turn LabBuddy guidance ON"
+              }
+            >
+              <Bot size={13} />
+              <span>LabBuddy: {labBuddyEnabled ? "ON" : "OFF"}</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -6,8 +6,10 @@ import { guidanceSteps as chemistryGuidanceSteps } from "./labs/chemistry/data/e
 import {
   buildLabHash,
   computeLabProgressPercent,
+  loadLabBuddyEnabled,
   loadSubjectProgress,
   parseLabHash,
+  saveLabBuddyEnabled,
   saveSubjectProgress,
   type AppRoute,
   type LabMode,
@@ -65,6 +67,17 @@ export function App() {
   const [subjectProgress, setSubjectProgress] = useState<Record<SubjectId, number>>(() =>
     loadSubjectProgress()
   );
+  const [labBuddyEnabled, setLabBuddyEnabled] = useState<boolean>(() =>
+    loadLabBuddyEnabled()
+  );
+
+  const handleToggleLabBuddy = useCallback(() => {
+    setLabBuddyEnabled((prev) => {
+      const next = !prev;
+      saveLabBuddyEnabled(next);
+      return next;
+    });
+  }, []);
 
   // Sync browser back/forward & manual URL hash navigation
   useEffect(() => {
@@ -164,6 +177,8 @@ export function App() {
             onBack={handleBackHome}
             mode={route.mode}
             onLabStateChange={handleDdcoStateChange}
+            labBuddyEnabled={labBuddyEnabled}
+            onToggleLabBuddy={handleToggleLabBuddy}
           />
         )}
         {route.subject === "iot" && (
@@ -171,6 +186,8 @@ export function App() {
             onBack={handleBackHome}
             mode={route.mode}
             onLabStateChange={handleIotStateChange}
+            labBuddyEnabled={labBuddyEnabled}
+            onToggleLabBuddy={handleToggleLabBuddy}
           />
         )}
         {route.subject === "chemistry" && (
@@ -178,6 +195,8 @@ export function App() {
             onBack={handleBackHome}
             mode={route.mode}
             onLabStateChange={handleChemStateChange}
+            labBuddyEnabled={labBuddyEnabled}
+            onToggleLabBuddy={handleToggleLabBuddy}
           />
         )}
       </Suspense>
@@ -188,7 +207,7 @@ export function App() {
         mode={route.mode}
         labState={labState}
         steps={activeSteps}
-        enabled={true}
+        enabled={labBuddyEnabled}
       />
     </div>
   );

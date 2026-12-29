@@ -6,6 +6,27 @@ export type AppRoute =
   | { view: "lab"; subject: SubjectId; mode: LabMode };
 
 const PROGRESS_STORAGE_KEY = "labverse_subject_progress_v2";
+const LABBUDDY_ENABLED_KEY = "labverse_labbuddy_enabled_v1";
+
+export function loadLabBuddyEnabled(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const raw = window.localStorage.getItem(LABBUDDY_ENABLED_KEY);
+    if (raw === null) return true;
+    return raw === "true";
+  } catch {
+    return true;
+  }
+}
+
+export function saveLabBuddyEnabled(enabled: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LABBUDDY_ENABLED_KEY, String(enabled));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function parseLabHash(hash: string): AppRoute {
   const cleaned = hash.replace(/^#/, "").trim();

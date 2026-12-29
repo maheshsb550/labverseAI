@@ -172,6 +172,23 @@
   border-color: #fecaca;
 }
 
+.iot-lab .iot-labbuddy-toggle {
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.iot-lab .iot-labbuddy-toggle.is-on {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.iot-lab .iot-labbuddy-toggle.is-off {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+
 .iot-lab .iot-btn-danger {
   background: rgba(239, 68, 68, 0.14);
   color: #fecaca;

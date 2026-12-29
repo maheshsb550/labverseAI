@@ -2,6 +2,8 @@ export interface LabProps {
   onBack?: () => void;
   mode?: "guided" | "practice";
   onLabStateChange?: (state: Record<string, unknown>) => void;
+  labBuddyEnabled?: boolean;
+  onToggleLabBuddy?: () => void;
 }
 
 export interface GuidanceStep {
