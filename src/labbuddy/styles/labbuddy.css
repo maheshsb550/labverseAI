@@ -1,0 +1,528 @@
+/* =========================================================================
+   LabBuddy — Strictly Scoped Styles (ALL rules scoped under .lab-buddy)
+   ========================================================================= */
+
+.lab-buddy {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 940;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+}
+
+.lab-buddy *,
+.lab-buddy *::before,
+.lab-buddy *::after {
+  box-sizing: border-box;
+}
+
+/* Decorative & Guidance SVG Overlay — Strictly pointer-events: none */
+.lab-buddy .lab-buddy-guidance-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.lab-buddy .lab-buddy-dotted-flow {
+  animation: lb-dash-flow 1.1s linear infinite;
+}
+
+.lab-buddy .lab-buddy-ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lb-ring-pulse 1.6s ease-in-out infinite;
+}
+
+.lab-buddy .lab-buddy-box-pulse {
+  animation: lb-box-opacity 1.6s ease-in-out infinite;
+}
+
+.lab-buddy .lab-buddy-celebrate-burst {
+  animation: lb-burst-pop 0.72s ease-out forwards;
+}
+
+/* Character Stage — Strictly pointer-events: none so clicks pass straight through */
+.lab-buddy .lab-buddy-actor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 68px;
+  height: 82px;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 942;
+}
+
+.lab-buddy .lab-buddy-svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.24));
+}
+
+/* Character Body-Part Animations */
+.lab-buddy .lab-buddy-breathe-group {
+  transform-origin: 38px 64px;
+  animation: lb-breathe 3.1s ease-in-out infinite;
+}
+
+.lab-buddy .lab-buddy-wave-osc {
+  transform-origin: 0px 0px;
+  animation: lb-wave-hand 0.58s ease-in-out infinite alternate;
+}
+
+.lab-buddy .lab-buddy-head-shake.is-shaking {
+  transform-origin: 38px 36px;
+  animation: lb-gentle-head-shake 0.55s ease-in-out 2;
+}
+
+.lab-buddy .lab-buddy-body-jump.is-celebrating {
+  animation: lb-celebration-jump 0.68s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.lab-buddy .lab-buddy-shadow.is-jumping {
+  transform-origin: 38px 86.5px;
+  animation: lb-shadow-jump 0.68s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.lab-buddy .lab-buddy-thumbs-arm {
+  animation: lb-thumbs-pop 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.lab-buddy .lab-buddy-sparkles {
+  animation: lb-sparkle-twinkle 0.85s ease-in-out infinite alternate;
+}
+
+/* Comic-Style Doodle Speech Bubble — Strictly pointer-events: none */
+.lab-buddy .lab-buddy-bubble {
+  position: fixed;
+  pointer-events: none;
+  z-index: 943;
+  background: #fffef9;
+  color: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 14px;
+  padding: 7px 10px 8px;
+  box-shadow: 3px 4px 0 rgba(30, 41, 59, 0.2), 0 8px 20px rgba(15, 23, 42, 0.18);
+  transition: left 0.14s ease-out, top 0.14s ease-out;
+  animation: lb-bubble-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-mistake {
+  background: #fff7ed;
+  border-color: #ea580c;
+  box-shadow: 3px 4px 0 rgba(234, 88, 12, 0.22), 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-complete,
+.lab-buddy .lab-buddy-bubble.is-tone-success {
+  background: #f0fdf4;
+  border-color: #059669;
+  box-shadow: 3px 4px 0 rgba(5, 150, 105, 0.22), 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+.lab-buddy .lab-buddy-bubble-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.lab-buddy .lab-buddy-bubble-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-action .lab-buddy-bubble-badge {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-mistake .lab-buddy-bubble-badge {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-complete .lab-buddy-bubble-badge,
+.lab-buddy .lab-buddy-bubble.is-tone-success .lab-buddy-bubble-badge {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.lab-buddy .lab-buddy-bubble-text {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.lab-buddy .lab-buddy-bubble-tail {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: inherit;
+  border-right: 2px solid #334155;
+  border-bottom: 2px solid #334155;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-mistake .lab-buddy-bubble-tail {
+  border-color: #ea580c;
+}
+
+.lab-buddy .lab-buddy-bubble.is-tone-complete .lab-buddy-bubble-tail,
+.lab-buddy .lab-buddy-bubble.is-tone-success .lab-buddy-bubble-tail {
+  border-color: #059669;
+}
+
+.lab-buddy .lab-buddy-bubble.is-above .lab-buddy-bubble-tail {
+  bottom: -7px;
+}
+
+.lab-buddy .lab-buddy-bubble.is-below .lab-buddy-bubble-tail {
+  top: -7px;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+/* Compact Floating Control Dock — ONLY interactive element */
+.lab-buddy .lab-buddy-controls {
+  position: fixed;
+  left: 12px;
+  bottom: 10px;
+  z-index: 945;
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 11px;
+  padding: 6px 9px;
+  min-width: 214px;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42);
+  transition: top 0.2s ease, bottom 0.2s ease, left 0.2s ease;
+}
+
+.lab-buddy .lab-buddy-controls.is-dodged-top {
+  bottom: auto;
+  top: 56px;
+}
+
+.lab-buddy .lab-buddy-controls.is-minimized,
+.lab-buddy .lab-buddy-controls.is-practice-idle {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.lab-buddy .lab-buddy-ctrl-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.lab-buddy .lab-buddy-ctrl-pill-btn.is-accent {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  border-color: rgba(186, 230, 253, 0.5);
+}
+
+.lab-buddy .lab-buddy-ctrl-pill-btn:hover {
+  transform: translateY(-1px);
+}
+
+.lab-buddy .lab-buddy-ctrl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.lab-buddy .lab-buddy-ctrl-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-buddy .lab-buddy-ctrl-avatar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  box-shadow: 0 0 8px rgba(45, 212, 191, 0.75);
+}
+
+.lab-buddy .lab-buddy-ctrl-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.lab-buddy .lab-buddy-ctrl-step {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.lab-buddy .lab-buddy-ctrl-window-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lab-buddy .lab-buddy-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+
+.lab-buddy .lab-buddy-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2dd4bf, #38bdf8);
+  transition: width 0.25s ease-out;
+}
+
+.lab-buddy .lab-buddy-ctrl-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lab-buddy .lab-buddy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.lab-buddy .lab-buddy-btn:hover:not(:disabled) {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: rgba(148, 163, 184, 0.5);
+}
+
+.lab-buddy .lab-buddy-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lab-buddy .lab-buddy-btn.is-primary {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  border-color: rgba(125, 211, 252, 0.45);
+  color: #ffffff;
+}
+
+.lab-buddy .lab-buddy-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.lab-buddy .lab-buddy-icon-btn:hover {
+  background: rgba(51, 65, 85, 0.95);
+  color: #ffffff;
+}
+
+.lab-buddy .lab-buddy-icon-btn.is-voice.is-on {
+  background: rgba(13, 148, 136, 0.32);
+  border-color: #2dd4bf;
+  color: #5eead4;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .lab-buddy .lab-buddy-breathe-group,
+  .lab-buddy .lab-buddy-wave-osc,
+  .lab-buddy .lab-buddy-head-shake.is-shaking,
+  .lab-buddy .lab-buddy-body-jump.is-celebrating,
+  .lab-buddy .lab-buddy-shadow.is-jumping,
+  .lab-buddy .lab-buddy-dotted-flow,
+  .lab-buddy .lab-buddy-ring-pulse,
+  .lab-buddy .lab-buddy-box-pulse,
+  .lab-buddy .lab-buddy-sparkles {
+    animation: none !important;
+  }
+}
+
+.lab-buddy.is-reduced-motion .lab-buddy-breathe-group,
+.lab-buddy.is-reduced-motion .lab-buddy-wave-osc,
+.lab-buddy.is-reduced-motion .lab-buddy-head-shake.is-shaking,
+.lab-buddy.is-reduced-motion .lab-buddy-body-jump.is-celebrating,
+.lab-buddy.is-reduced-motion .lab-buddy-shadow.is-jumping,
+.lab-buddy.is-reduced-motion .lab-buddy-dotted-flow,
+.lab-buddy.is-reduced-motion .lab-buddy-ring-pulse,
+.lab-buddy.is-reduced-motion .lab-buddy-box-pulse,
+.lab-buddy.is-reduced-motion .lab-buddy-sparkles {
+  animation: none !important;
+}
+
+/* Keyframes */
+@keyframes lb-breathe {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.2px) scaleY(1.015);
+  }
+}
+
+@keyframes lb-wave-hand {
+  0% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes lb-gentle-head-shake {
+  0%, 100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-2.4px) rotate(-7deg);
+  }
+  75% {
+    transform: translateX(2.4px) rotate(7deg);
+  }
+}
+
+@keyframes lb-celebration-jump {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  45% {
+    transform: translateY(-13px);
+  }
+}
+
+@keyframes lb-shadow-jump {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.22;
+  }
+  45% {
+    transform: scale(0.68);
+    opacity: 0.11;
+  }
+}
+
+@keyframes lb-thumbs-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lb-sparkle-twinkle {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes lb-dash-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lb-ring-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.45;
+  }
+}
+
+@keyframes lb-box-opacity {
+  0%, 100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes lb-burst-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes lb-bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

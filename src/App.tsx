@@ -1,420 +1,159 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { HomePage } from "./home";
+import { DdcoLab } from "./labs/ddco/DdcoLab";
+import { IoTLab, guidanceSteps as iotGuidanceSteps } from "./labs/iot";
 import {
-  Cpu,
-  HelpCircle,
-  Settings,
-  RotateCcw,
-  PanelRightClose,
-  PanelRightOpen,
-  ShieldCheck,
-  FileBarChart2,
-  BookOpen,
-  Bot,
-  Table2,
-  Award,
-  CheckCircle2,
-  AlertTriangle,
-} from "lucide-react";
-import { SimulatorAdapter } from "./learning/adapter/SimulatorAdapter";
-import type { SimulatorHandle, SimulatorState } from "./learning/adapter/types";
-import { EXPERIMENT_1A, GUIDED_STEPS, hasStepEvidence } from "./learning/data/experiment1a";
-import { useLabStore } from "./learning/store/useLabStore";
-import { GuideTab } from "./learning/components/GuideTab";
-import { AiTutorTab } from "./learning/components/AiTutorTab";
-import { ObservationsTab } from "./learning/components/ObservationsTab";
-import { VivaTab } from "./learning/components/VivaTab";
-import { ResultsModal } from "./learning/components/ResultsModal";
+  ChemistryLab,
+  guidanceSteps as chemistryGuidanceSteps,
+} from "./labs/chemistry";
+import { LabBuddy, ddcoGuidanceSteps } from "./labbuddy";
 import {
-  HelpModal,
-  ResetConfirmModal,
-  SettingsModal,
-} from "./learning/components/HelpSettingsModals";
+  buildLabHash,
+  computeLabProgressPercent,
+  loadSubjectProgress,
+  parseLabHash,
+  saveSubjectProgress,
+  type AppRoute,
+  type LabMode,
+  type SubjectId,
+} from "./utils/labRouter";
+
+const STEP_COUNTS: Record<SubjectId, number> = {
+  ddco: ddcoGuidanceSteps.length,
+  iot: iotGuidanceSteps.length,
+  chemistry: chemistryGuidanceSteps.length,
+};
 
 export function App() {
-  const simulatorRef = useRef<SimulatorHandle | null>(null);
-  const [simulatorState, setSimulatorState] = useState<SimulatorState | null>(null);
-  const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
-  const [showHelp, setShowHelp] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showReset, setShowReset] = useState(false);
-  const [showResults, setShowResults] = useState(false);
-
-  const prevInputsRef = useRef<string>("0000");
-
-  const {
-    mode,
-    setMode,
-    activeTab,
-    setActiveTab,
-    panelCollapsed,
-    setPanelCollapsed,
-    currentStep,
-    inputChangedCount,
-    manualObservations,
-    vivaSessions,
-    incrementInputChanged,
-    recordMistake,
-    addAttemptHistory,
-    resetProgress,
-  } = useLabStore();
-
-  const LIVE_FAULT_CODES = useRef(
-    new Set([
-      "POWER_SHORT",
-      "REVERSED_POWER",
-      "SIGNAL_CONFLICT",
-      "OSCILLATION_FEEDBACK",
-      "UNUSED_SOCKET_PIN",
-    ])
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== "undefined" ? parseLabHash(window.location.hash) : { view: "home" }
+  );
+  const [labState, setLabState] = useState<Record<string, unknown>>({});
+  const [subjectProgress, setSubjectProgress] = useState<Record<SubjectId, number>>(() =>
+    loadSubjectProgress()
   );
 
-  const handleStateChange = useCallback(
-    (next: SimulatorState) => {
-      setSimulatorState(next);
-      const key = next.inputs.slice(0, 4).join("");
-      if (key !== prevInputsRef.current) {
-        prevInputsRef.current = key;
-        incrementInputChanged();
+  // Sync browser back/forward & manual URL hash navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseLabHash(window.location.hash);
+      setRoute(next);
+      setLabState({});
+      if (next.view === "home") {
+        setSubjectProgress(loadSubjectProgress());
       }
-      // Record immediate electrical/wiring faults during live building
-      for (const diag of next.diagnostics) {
-        if (LIVE_FAULT_CODES.current.has(diag.code)) {
-          recordMistake(diag.message);
-        }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const navigate = useCallback((next: AppRoute) => {
+    const hash = buildLabHash(next);
+    if (typeof window !== "undefined" && window.location.hash !== hash) {
+      window.location.hash = hash;
+    }
+    setRoute(next);
+    setLabState({});
+    if (next.view === "home") {
+      setSubjectProgress(loadSubjectProgress());
+    }
+  }, []);
+
+  const handleOpenLab = useCallback(
+    (subject: SubjectId, mode: LabMode) => {
+      navigate({ view: "lab", subject, mode });
+    },
+    [navigate]
+  );
+
+  const handleBackHome = useCallback(() => {
+    navigate({ view: "home" });
+  }, [navigate]);
+
+  const handleLabStateChange = useCallback(
+    (subject: SubjectId, nextState: Record<string, unknown>) => {
+      setLabState(nextState);
+
+      // Keep URL mode synced if student switches Guided <-> Practice inside the lab
+      if (nextState.mode === "guided" || nextState.mode === "practice") {
+        const nextMode = nextState.mode;
+        setRoute((prev) => {
+          if (prev.view === "lab" && prev.subject === subject && prev.mode !== nextMode) {
+            const updated: AppRoute = { view: "lab", subject, mode: nextMode };
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", buildLabHash(updated));
+            }
+            return updated;
+          }
+          return prev;
+        });
+      }
+
+      // Persist genuine evidence-backed progress for HomePage & Progress modal
+      const pct = computeLabProgressPercent(nextState, STEP_COUNTS[subject]);
+      if (pct > 0) {
+        const updatedProgress = saveSubjectProgress(subject, pct);
+        setSubjectProgress(updatedProgress);
       }
     },
-    [incrementInputChanged, recordMistake]
+    []
   );
 
-  const handleVerify = useCallback(
-    (verifiedState?: SimulatorState): SimulatorState | undefined => {
-      const next = verifiedState ?? simulatorRef.current?.verify();
-      if (!next) return undefined;
-      setSimulatorState(next);
-      const matched = next.truthTable.filter((r) => r.correct).length;
-      // Record all actionable errors/warnings discovered on explicit verification
-      for (const diag of next.diagnostics) {
-        if (diag.severity === "error" || diag.severity === "warning") {
-          recordMistake(diag.message);
-        }
-      }
-      addAttemptHistory({
-        id: `att-${Date.now()}`,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        mode,
-        matchedRows: matched,
-        isMock: false,
-        isCorrect: next.isCorrect,
-      });
-      return next;
-    },
-    [addAttemptHistory, mode, recordMistake]
+  const handleDdcoStateChange = useCallback(
+    (s: Record<string, unknown>) => handleLabStateChange("ddco", s),
+    [handleLabStateChange]
+  );
+  const handleIotStateChange = useCallback(
+    (s: Record<string, unknown>) => handleLabStateChange("iot", s),
+    [handleLabStateChange]
+  );
+  const handleChemStateChange = useCallback(
+    (s: Record<string, unknown>) => handleLabStateChange("chemistry", s),
+    [handleLabStateChange]
   );
 
-  const handleAskTutor = useCallback(
-    (prompt: string) => {
-      setQueuedPrompt(prompt);
-      setActiveTab("tutor");
-    },
-    [setActiveTab]
-  );
+  if (route.view === "home") {
+    return <HomePage onOpenLab={handleOpenLab} progress={subjectProgress} />;
+  }
 
-  const extras = {
-    inputChangedCount,
-    recordedCount: Object.keys(manualObservations).length,
-    vivaCompleted: vivaSessions.length > 0,
-  };
-  const completedStepsCount = GUIDED_STEPS.filter((s) =>
-    hasStepEvidence(s.id, simulatorState, extras)
-  ).length;
-
-  const icCount = simulatorState?.ics.length ?? 0;
-  const wireCount = simulatorState?.wires.length ?? 0;
-  const verifiedRows = simulatorState?.truthTable ?? [];
-  const matchedCount = verifiedRows.filter((r) => r.correct).length;
-  const hasErrors =
-    simulatorState?.diagnostics.some((d) => d.severity === "error") ?? false;
+  const activeSteps =
+    route.subject === "ddco"
+      ? ddcoGuidanceSteps
+      : route.subject === "iot"
+      ? iotGuidanceSteps
+      : chemistryGuidanceSteps;
 
   return (
-    <div className="lab-app-shell">
-      {/* Compact Top Navigation Bar */}
-      <header className="topbar no-print">
-        <div className="topbar-left">
-          <div className="brand-lockup">
-            <div className="brand-icon">
-              <Cpu size={18} />
-            </div>
-            <div>
-              <div className="brand-name">LabVerse AI</div>
-              <div className="brand-sub">Digital Design &amp; Computer Organization</div>
-            </div>
-          </div>
+    <div className="labverse-active-lab-root">
+      {route.subject === "ddco" && (
+        <DdcoLab
+          onBack={handleBackHome}
+          mode={route.mode}
+          onLabStateChange={handleDdcoStateChange}
+        />
+      )}
+      {route.subject === "iot" && (
+        <IoTLab
+          onBack={handleBackHome}
+          mode={route.mode}
+          onLabStateChange={handleIotStateChange}
+        />
+      )}
+      {route.subject === "chemistry" && (
+        <ChemistryLab
+          onBack={handleBackHome}
+          mode={route.mode}
+          onLabStateChange={handleChemStateChange}
+        />
+      )}
 
-          <div className="topbar-divider" />
-
-          <div className="experiment-badge">
-            <span className="exp-code">{EXPERIMENT_1A.courseCode}</span>
-            <span className="exp-title">
-              {EXPERIMENT_1A.experimentNumber} — {EXPERIMENT_1A.title}
-            </span>
-          </div>
-        </div>
-
-        <div className="topbar-right">
-          <div className="segmented-control" role="group" aria-label="Learning mode">
-            <button
-              type="button"
-              className={mode === "guided" ? "is-active" : ""}
-              onClick={() => setMode("guided")}
-            >
-              Guided Mode
-            </button>
-            <button
-              type="button"
-              className={mode === "practice" ? "is-active" : ""}
-              onClick={() => setMode("practice")}
-            >
-              Practice Mode
-            </button>
-          </div>
-
-          <div className="progress-pill" title="Evidence-verified progress">
-            <span>
-              {mode === "guided"
-                ? `Step ${currentStep}/15 (${completedStepsCount} verified)`
-                : `Verified: ${verifiedRows.length === 16 ? `${matchedCount}/16` : "0/16"}`}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setShowHelp(true)}
-            title="Help"
-            aria-label="Help"
-          >
-            <HelpCircle size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setShowSettings(true)}
-            title="Settings"
-            aria-label="Settings"
-          >
-            <Settings size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setShowReset(true)}
-            title="Reset Lab"
-            aria-label="Reset Lab"
-          >
-            <RotateCcw size={17} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn panel-toggle-btn"
-            onClick={() => setPanelCollapsed(!panelCollapsed)}
-            title={panelCollapsed ? "Open Assistant Panel" : "Collapse Assistant Panel"}
-            aria-label="Toggle Assistant Panel"
-          >
-            {panelCollapsed ? (
-              <PanelRightOpen size={17} />
-            ) : (
-              <PanelRightClose size={17} />
-            )}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Split Workspace */}
-      <main className="workspace-main no-print">
-        <section
-          className={`simulator-stage ${panelCollapsed ? "is-expanded" : ""}`}
-          aria-label="Digital IC Trainer Kit Workspace"
-        >
-          <SimulatorAdapter
-            ref={simulatorRef}
-            mode={mode}
-            onStateChange={handleStateChange}
-          />
-        </section>
-
-        {!panelCollapsed && (
-          <aside className="assistant-panel" aria-label="Educational Assistant">
-            <nav className="assistant-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "guide"}
-                className={`assistant-tab ${activeTab === "guide" ? "is-active" : ""}`}
-                onClick={() => setActiveTab("guide")}
-              >
-                <BookOpen size={15} />
-                <span>Guide</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "tutor"}
-                className={`assistant-tab ${activeTab === "tutor" ? "is-active" : ""}`}
-                onClick={() => setActiveTab("tutor")}
-              >
-                <Bot size={15} />
-                <span>AI Tutor</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "observations"}
-                className={`assistant-tab ${
-                  activeTab === "observations" ? "is-active" : ""
-                }`}
-                onClick={() => setActiveTab("observations")}
-              >
-                <Table2 size={15} />
-                <span>Observations</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "viva"}
-                className={`assistant-tab ${activeTab === "viva" ? "is-active" : ""}`}
-                onClick={() => setActiveTab("viva")}
-              >
-                <Award size={15} />
-                <span>Viva</span>
-              </button>
-            </nav>
-
-            <div className="assistant-scroll-body">
-              {activeTab === "guide" && (
-                <GuideTab
-                  simulatorState={simulatorState}
-                  simulatorRef={simulatorRef}
-                  onAskTutor={handleAskTutor}
-                  onVerify={() => handleVerify()}
-                />
-              )}
-              {activeTab === "tutor" && (
-                <AiTutorTab
-                  simulatorState={simulatorState}
-                  simulatorRef={simulatorRef}
-                  queuedPrompt={queuedPrompt}
-                  onClearQueuedPrompt={() => setQueuedPrompt(null)}
-                  onVerify={() => handleVerify()}
-                />
-              )}
-              {activeTab === "observations" && (
-                <ObservationsTab
-                  simulatorState={simulatorState}
-                  simulatorRef={simulatorRef}
-                  onRecordVerification={(s) => handleVerify(s)}
-                />
-              )}
-              {activeTab === "viva" && <VivaTab />}
-            </div>
-          </aside>
-        )}
-      </main>
-
-      {/* Compact Bottom Status Bar */}
-      <footer className="status-bar no-print">
-        <div className="status-metrics">
-          <div className="status-chip">
-            <span
-              className={`status-dot ${
-                simulatorState?.power
-                  ? hasErrors
-                    ? "dot-amber"
-                    : "dot-teal"
-                  : "dot-muted"
-              }`}
-            />
-            <span>
-              Circuit:{" "}
-              <strong>
-                {!simulatorState?.power
-                  ? "Power Off"
-                  : hasErrors
-                  ? "Diagnostic Warning"
-                  : "Energized"}
-              </strong>
-            </span>
-          </div>
-
-          <div className="status-chip">
-            <span>
-              ICs Inserted: <strong>{icCount}</strong>
-            </span>
-          </div>
-
-          <div className="status-chip">
-            <span>
-              Wires: <strong>{wireCount}</strong>
-            </span>
-          </div>
-
-          <div className="status-chip">
-            {verifiedRows.length === 16 ? (
-              simulatorState?.isCorrect ? (
-                <span className="status-inline text-teal">
-                  <CheckCircle2 size={14} /> Verified ({matchedCount}/16)
-                </span>
-              ) : (
-                <span className="status-inline text-amber">
-                  <AlertTriangle size={14} /> Mismatch ({matchedCount}/16)
-                </span>
-              )
-            ) : (
-              <span>
-                Verification: <strong>Not Run</strong>
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="status-actions">
-          <button
-            type="button"
-            className="btn-primary btn-sm"
-            onClick={() => handleVerify()}
-          >
-            <ShieldCheck size={15} />
-            Check Circuit
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => setShowResults(true)}
-          >
-            <FileBarChart2 size={15} />
-            Results
-          </button>
-        </div>
-      </footer>
-
-      {/* Modals */}
-      <HelpModal open={showHelp} onClose={() => setShowHelp(false)} />
-      <SettingsModal open={showSettings} onClose={() => setShowSettings(false)} />
-      <ResetConfirmModal
-        open={showReset}
-        onClose={() => setShowReset(false)}
-        onConfirm={() => {
-          prevInputsRef.current = "0000";
-          simulatorRef.current?.reset();
-          resetProgress();
-        }}
-      />
-      <ResultsModal
-        open={showResults}
-        onClose={() => setShowResults(false)}
-        simulatorState={simulatorState}
+      <LabBuddy
+        key={route.subject}
+        subjectId={route.subject}
+        mode={route.mode}
+        labState={labState}
+        steps={activeSteps}
+        enabled={true}
       />
     </div>
   );

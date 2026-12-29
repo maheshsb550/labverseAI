@@ -90,6 +90,7 @@ export const ComponentTray: React.FC<ComponentTrayProps> = ({
                 <button
                   type="button"
                   className="lv-sim-ic-chip"
+                  data-guide-id={`ic-tray-${type}`}
                   title={`Drag onto a socket or click to place ${def.name}`}
                   onPointerDown={(e) => onStartIcDrag(e, type)}
                   onClick={() => onSelectPendingIc(type)}

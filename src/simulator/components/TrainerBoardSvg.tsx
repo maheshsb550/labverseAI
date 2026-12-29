@@ -1015,6 +1015,7 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
               {/* Central 16-Pin Machined DIP / ZIF Socket */}
               <g
                 className="lv-sim-socket"
+                data-guide-id={`ic-socket-${sb.slot}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSlotClick(sb.slot);
@@ -1233,6 +1234,7 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
           {/* Main Power Rocker Switch */}
           <g
             className="lv-sim-power-switch"
+            data-guide-id="ddco-power-switch"
             onClick={(e) => {
               e.stopPropagation();
               onTogglePower();
@@ -1508,6 +1510,7 @@ export const TrainerBoardSvg: React.FC<TrainerBoardSvgProps> = ({
                 {/* Interactive Realistic Metallic Toggle Switch */}
                 <g
                   className="lv-sim-toggle"
+                  data-guide-id={`ddco-switch-${num}`}
                   role="switch"
                   aria-checked={isHigh}
                   aria-label={`Logic Input Switch ${num}${expVar ? ` (${expVar})` : ""}`}
